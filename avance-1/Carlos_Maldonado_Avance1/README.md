@@ -64,9 +64,10 @@ documento queda fuera, porque el proceso arranca cuando el documento ya está re
 El workflow común ya resuelve el caso: recibe el documento, consulta un dato externo, decide por reglas y responde.
 Ingresa un aviso con folio, RUT/ID, tipo, monto y fecha; el dato externo es el registro de proveedores del ERP. Se
 mantiene el umbral —más de $500.000 queda Pendiente y el borde se aprueba— y se agregan la verificación de vigencia, la
-deduplicación por folio y proveedor y la decisión en cuatro datos. Si la consulta falla, el documento cierra en
-«Contingencia» con su motivo, y las caídas se reintentan antes de cerrar. La intervención humana queda en dos puntos: la
-aprobación por sobre el umbral, en la Jefatura de Finanzas; la liberación, en el Analista de Adquisiciones.
+deduplicación por folio y proveedor y la decisión en cuatro datos. Si la consulta al registro de proveedores del ERP
+falla —401, 404, 429 o 500—, se reintenta hasta tres veces y, si persiste, el documento cierra en «Contingencia» con el
+motivo «No se pudo consultar al proveedor». La intervención humana queda en dos puntos: la aprobación por sobre el
+umbral, en la Jefatura de Finanzas; la liberación, en el Analista de Adquisiciones.
 
 ## Qué no pude completar
 
