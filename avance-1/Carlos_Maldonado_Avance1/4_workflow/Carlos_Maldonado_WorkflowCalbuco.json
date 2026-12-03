@@ -1,0 +1,420 @@
+{
+  "name": "Calbuco API y webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "calbuco-documento",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4eb89d6a-bd16-4409-a9d1-166b02afd1d3",
+      "name": "Recibir documento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -256,
+        160
+      ],
+      "webhookId": "6b1f1a0e-5c11-4a56-9d7e-1c2b3a4d5e6f"
+    },
+    {
+      "parameters": {
+        "url": "=http://api-lab:8080/api/v1/proveedores/{{ $json.body.proveedor }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "7f318e5a-c08a-45e0-be7b-96a69056161d",
+      "name": "Consultar proveedor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -16,
+        160
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GHBIBekB7Ax5VMfW",
+          "name": "API Lab Calbuco"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-documento",
+              "name": "documento",
+              "value": "={{ $('Recibir documento').item.json.body.documento }}",
+              "type": "string"
+            },
+            {
+              "id": "a-monto_total",
+              "name": "monto_total",
+              "value": "={{ $('Recibir documento').item.json.body.monto_total }}",
+              "type": "number"
+            },
+            {
+              "id": "a-proveedor_estado",
+              "name": "proveedor_estado",
+              "value": "={{ $json.estado }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6be03bc-4c2c-461e-8f44-32b163e28b06",
+      "name": "Unir datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5e653bbd-1ffe-41c8-b2e1-70f08d80e8e7",
+              "leftValue": "={{ $json.monto_total }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4cc3d8f2-b510-4a20-8885-2b9438d1540b",
+              "leftValue": "={{ $json.proveedor_estado }}",
+              "rightValue": "vigente",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "95fa1b8d-b0a0-4220-9c66-65040c6e3aed",
+      "name": "Datos completos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-gt",
+              "leftValue": "={{ $json.monto_total }}",
+              "rightValue": 500000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a6c4849b-0566-4e1a-bcad-9274a0627fa9",
+      "name": "Supera umbral",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-estado",
+              "name": "estado",
+              "value": "Pendiente",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4055ee30-94c0-4587-a975-e209da7054c8",
+      "name": "Estado pendiente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        944,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-estado",
+              "name": "estado",
+              "value": "Aprobado",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "afbc43d3-62cd-4401-9cdc-08f032d0a817",
+      "name": "Estado aprobado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        944,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-estado",
+              "name": "estado",
+              "value": "Contingencia",
+              "type": "string"
+            },
+            {
+              "id": "a-motivo",
+              "name": "motivo",
+              "value": "={{ $json.monto_total ? 'Proveedor no vigente' : 'Dato faltante o ilegible: monto' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f37ed435-9b20-4729-ba3b-b6ed52dd54db",
+      "name": "Estado contingencia",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-estado",
+              "name": "estado",
+              "value": "Contingencia",
+              "type": "string"
+            },
+            {
+              "id": "a-motivo",
+              "name": "motivo",
+              "value": "No se pudo consultar al proveedor",
+              "type": "string"
+            },
+            {
+              "id": "a-documento",
+              "name": "documento",
+              "value": "={{ $('Recibir documento').item.json.body.documento }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "738adcc2-fd55-4555-b563-162d4a4cbc1e",
+      "name": "Falla de consulta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "86661c9a-2f22-4ad5-a570-d6b419e97d7f",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1184,
+        48
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir documento": {
+      "main": [
+        [
+          {
+            "node": "Consultar proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar proveedor": {
+      "main": [
+        [
+          {
+            "node": "Unir datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falla de consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir datos": {
+      "main": [
+        [
+          {
+            "node": "Datos completos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos completos": {
+      "main": [
+        [
+          {
+            "node": "Supera umbral",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado contingencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supera umbral": {
+      "main": [
+        [
+          {
+            "node": "Estado pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado pendiente": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado aprobado": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado contingencia": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falla de consulta": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a3ec17fa-a2ff-4058-bb8b-8298ed5226db",
+  "meta": {
+    "instanceId": "beb0e11b27ebeae40d994be8127c0e8946672be1f38d2ff4c5dbb1d51e43593d"
+  },
+  "nodeGroups": [],
+  "id": "76sMt6VwGVTAcdUh",
+  "tags": []
+}
