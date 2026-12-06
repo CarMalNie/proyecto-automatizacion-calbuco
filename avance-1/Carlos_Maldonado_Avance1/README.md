@@ -7,8 +7,9 @@ documentos de proveedores que superan los $500.000 quedan registrados en una pla
 la decisión de la Jefatura de Finanzas, de modo que hoy el aviso, el seguimiento de la respuesta y el registro de la
 decisión se realizan manualmente desde Adquisiciones.
 
-**Alcance.** El sistema no paga ni autoriza pagos, y no aprueba: deja el expediente registrado y avisa. La digitación del
-documento queda fuera, porque el proceso arranca cuando el documento ya está registrado y marcado «Pendiente».
+**Alcance.** El sistema no paga ni autoriza pagos, y no aprueba: deja el expediente registrado, **le asigna su estado** y
+avisa. La carga inicial del documento en el sistema de origen queda fuera del alcance: el proceso arranca cuando el
+documento llega, y el estado —«Aprobado», «Pendiente» o «Contingencia»— lo asigna el propio proceso.
 
 ## Contenido de la entrega
 
@@ -29,11 +30,13 @@ documento queda fuera, porque el proceso arranca cuando el documento ya está re
    para el control de vigencia; el **ahorro neto de $179.667 al mes, payback de 5,8 meses y ROI de 105 % a doce meses**
    corresponden a la oportunidad elegida.
 3. **Arquitectura lógica** — `2_arquitectura/Arquitectura_Logica.md` y el esquema en
-   `2_arquitectura/Diagrama_Arquitectura_Logica_Calbuco.pdf`. Muestra las **seis etapas** de la solución —recepción y
-   respaldo, lectura del documento, registro y control, validación del proveedor, evaluación del monto y resolución de
-   la Jefatura—, todas con la misma estructura: entrada, sistemas, información, reglas, excepción y salida. Incluye los
-   sistemas que participan, las reglas de negocio, **qué pasa cuando un servicio falla** y los cuatro puntos donde
-   interviene el Analista de Adquisiciones o la Jefatura de Finanzas.
+   `2_arquitectura/Diagrama_Arquitectura_Logica_Calbuco.pdf`. Muestra el **recorrido del expediente en diecinueve pasos**
+   —recepción del aviso, respaldo del documento, extracción de los cuatro datos, registro con su folio, control de
+   integridad, validación del proveedor, evaluación del monto y decisión de la Jefatura—, con **cinco decisiones, tres
+   contingencias y dos correcciones manuales**; cada caja dice qué sistema actúa y qué deja escrito en la planilla.
+   Incluye los roles que intervienen, las reglas de negocio —entre ellas el umbral de **$500.000**, que se aprueba en el
+   borde—, **qué pasa cuando un servicio falla** y los cuatro puntos donde interviene el Analista de Adquisiciones o la
+   Jefatura de Finanzas.
 4. **Comparación Make y n8n** — `3_comparacion/Comparacion_Make_vs_n8n.md`: ocho criterios ponderados sobre un máximo de
    90 puntos, que dan **72 para n8n y 61 para Make**. **Recomendación: n8n instalado en la infraestructura de la
    empresa**, porque gana en alojamiento y datos, en costo a volumen creciente y en flexibilidad de código; la condición
@@ -74,5 +77,5 @@ umbral, en la Jefatura de Finanzas; la liberación, en el Analista de Adquisicio
 **Nada.** Todo lo previsto en el alcance quedó completo: los dos diagramas, la planilla con la matriz y el ROI, la
 arquitectura lógica y su esquema, la comparación de herramientas y el workflow publicado con sus cinco pruebas.
 
-Los supuestos de alcance están declarados y acotados —el documento llega ya registrado y marcado «Pendiente», el
+Los supuestos de alcance están declarados y acotados —el documento llega sin estado y el proceso se lo asigna, el
 proveedor envía el adjunto y el pago queda fuera del proceso—, así que no queda trabajo pendiente dentro de ese alcance.

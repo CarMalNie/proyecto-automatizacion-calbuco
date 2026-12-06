@@ -2,8 +2,7 @@
 
 **Qué es este esquema**
 
-- Una vista de alto nivel de la solución: **qué** hace, con **qué sistemas** y **dónde** interviene el Analista de
-  Adquisiciones o la Jefatura de Finanzas.
+- Una vista de alto nivel de la solución: **qué** hace el proceso, con **qué sistemas** y **dónde** decide una persona.
 - No muestra el detalle técnico: ni pasos internos, ni configuraciones, ni credenciales. Eso corresponde al Avance 2.
 - Se apoya en el proceso futuro ya definido en el análisis, que combina el proceso general de Calbuco con la rama del
   caso B.
@@ -11,194 +10,158 @@
 ## Qué se lee aquí y qué se lee en otro lado
 
 | | Este esquema | El detalle técnico (Avance 2) |
-|---|---|---|
+| --- | --- | --- |
 | Responde | qué hace el proceso y quién decide | cómo está construido por dentro |
-| Detalle | seis etapas, todas con la misma estructura | cada paso interno del flujo |
+| Detalle | el recorrido del documento, sus decisiones y sus correcciones | cada paso interno del flujo |
 | Para quién | jefatura, área usuaria y equipo de desarrollo | quien mantiene el flujo |
 
 **Cómo se lee**
 
-- Se agrupa por **etapa**, no por paso técnico: seis tarjetas en lugar de decenas de pasos.
-- Una etapa entra si **aporta al negocio, consulta a un sistema o toma una decisión**. Lo que sólo mueve datos por dentro
-  no se muestra.
-- Una falla se muestra sólo cuando **obliga al Analista de Adquisiciones o a otro sistema a actuar**.
+- El documento **recorre una sola línea** de arriba abajo. Cada decisión abre su rama; las que fallan se apartan y
+  terminan en un estado o en una persona.
+- Entra al esquema lo que **aporta al negocio, consulta a un sistema o toma una decisión**. Lo que sólo mueve datos por
+  dentro no se muestra.
+- Una falla se muestra cuando **obliga al Analista de Adquisiciones o a otro sistema a actuar**.
 
 ---
 
-## 1. Reglas de lectura
+## 1. Cómo se lee la lámina
 
-1. **Seis tarjetas en fila y todas con la misma estructura**: se leen de a una y se comparan entre sí, sin interpretar un
-   formato distinto en cada bloque.
-2. **El número de cada tarjeta es el orden de lectura**, no una dependencia rígida.
-3. **Las flechas indican qué dato pasa de una etapa a la siguiente.** La continuidad se declara en la entrada y la salida
-   de cada tarjeta.
-4. **Cada tarjeta cierra con la línea «Intervención humana»** y el cargo que actúa: el Analista de Adquisiciones o la
-   Jefatura de Finanzas.
-5. **Los sistemas se nombran por su función**, no por su marca ni su versión.
+| Forma | Significado |
+| --- | --- |
+| Rectángulo redondeado gris | Persona que actúa: proveedor, Analista de Adquisiciones o Jefatura de Finanzas |
+| Rectángulo azul | Sistema que ejecuta un paso |
+| Rombo amarillo | Decisión del proceso: una regla que se evalúa |
+| Rectángulo rojo | Contingencia: el expediente queda con estado «Contingencia» y su motivo |
+| Rectángulo verde | Final del proceso |
+
+**Cinco decisiones y tres contingencias.** Dos de las decisiones no van a una contingencia sino a una **corrección
+manual**: cuando la escritura falla o cuando la decisión recibida no es verificable, el expediente vuelve al Analista y
+regresa al mismo punto del recorrido.
+
+**En números:** un expediente por folio y proveedor · cinco decisiones · tres contingencias · dos correcciones manuales ·
+un umbral de $500.000 · tres roles y dos estados posibles al cierre, «Aprobado» y «Pendiente».
+
+**Cómo se llaman los sistemas.** El diagrama nombra la herramienta; este texto nombra la función, para que el lector no
+dependa de una marca. La correspondencia es una sola:
+
+| En el diagrama | En este texto | Qué aporta al proceso |
+| --- | --- | --- |
+| `n8n Webhook · Gmail` | Orquestador y canal de entrada | Recibe el aviso del documento |
+| `Google Drive` | Almacenamiento del expediente | Deja el documento disponible |
+| `Motor Cognitivo IA` | Motor cognitivo | Extrae los datos del documento y de la respuesta |
+| `Google Sheets` | Planilla de control | Registra el expediente, el folio, el estado y el plazo |
+| `API ERP Calbuco` | Maestro de proveedores | Confirma existencia y vigencia |
+| `Gmail` | Canal de correo | Avisa al proveedor y recibe la decisión |
 
 ---
 
 ## 2. Disparador y datos de entrada
 
-**Disparador.** *El documento quedó registrado y marcado «Pendiente»*. Ese es el evento que inicia el proceso, y es el
-punto donde arranca este alcance.
+**Disparador.** *Llega el aviso con el documento del proveedor.* Ese es el evento de negocio; el esquema muestra que el
+recorrido empieza ahí y no en la carga previa del documento.
 
-**Datos de entrada** (sin ellos no se puede abrir el expediente):
+**Datos de entrada** (sin ellos no hay expediente):
 
 | Dato | Para qué se usa | Si falta |
-|---|---|---|
-| Folio del documento | Identifica el expediente y evita duplicados | No se abre el expediente |
-| RUT/ID del proveedor | Consulta al registro de proveedores y aviso | No se abre el expediente |
-| Tipo de documento | Contexto para la lectura y el registro | No se abre el expediente |
-| Monto total | Aplica la regla del umbral | Va a Contingencia con su motivo |
+| --- | --- | --- |
+| Folio del documento | Deduplicación: un expediente por folio y proveedor | Se detiene: no se puede registrar |
+| RUT/ID del proveedor | Consulta al maestro y aviso | Se detiene |
+| Tipo de documento | Contexto de la lectura y del registro | Se detiene |
+| Monto total | Regla del umbral | Va a contingencia con su motivo |
 | Fecha de aviso | Antigüedad y plazo | Se toma la del registro |
-| Documento adjunto | Lectura y extracción de los datos | Se asume presente |
 
-**Qué queda fuera.** La digitación del documento, que ocurre antes y es precondición, y el pago: el sistema no paga ni
-autoriza pagos.
-
----
-
-## 3. Sistemas y herramientas
-
-| Sistema | Qué hace en el proceso | Qué entrega o recibe | ¿Existe hoy en Calbuco? |
-|---|---|---|---|
-| **Flujo automatizado** | Recibe, transforma, decide y escribe | Todo el proceso | A construir |
-| **Buzón de correo corporativo** | Lleva el aviso a Finanzas y trae la respuesta | Aviso de salida · respuesta de entrada | Sí |
-| **Motor cognitivo** | Lee el documento y la respuesta, y devuelve cuatro campos | Texto → cuatro datos | A construir |
-| **Registro de proveedores (ERP)** | Confirma si el proveedor existe y tiene relación vigente | RUT/ID → sí / no / error | Sí |
-| **Planilla de control** | Registra estado, motivo, folio y plazo | Escritura y consulta | Sí |
-| **Registro de fallas** | Deja constancia de lo que no se pudo completar | Situación y motivo | A construir |
-| **Roles** | Jefatura de Finanzas decide · Analista completa y resuelve | Instrucción y liberación | Sí |
+**El proceso arranca cuando llega el documento del proveedor.** El documento trae su propio número, que sirve para
+deduplicar, pero **no trae estado**: el estado lo asigna el proceso. Lo que ocurre antes —la carga del documento en el
+sistema de origen— no se dibuja en este esquema (§8); lo que **sí** forma parte es la corrección manual del registro
+cuando la escritura automática falla, que es otra cosa.
 
 ---
 
-## 4. Las seis etapas
+## 3. El recorrido del documento
 
-Todas las tarjetas usan **la misma estructura de seis campos**: `Entrada · Sistemas · Información que gestiona ·
-Reglas de negocio · Excepción / Validación / Error · Salida`, y cierran con la línea de intervención humana.
+| Paso | Quién o qué actúa | Qué hace |
+| --- | --- | --- |
+| 1 | Proveedor | Envía el documento |
+| 2 | Orquestador · canal de entrada | Recibe el aviso |
+| 3 | Almacenamiento del expediente | Deja el documento registrado y disponible |
+| 4 | Motor cognitivo | Extrae y estructura los cuatro datos: tipo de documento, RUT/ID, monto y fecha |
+| 5 | Planilla de control | Registra la fila del documento |
+| 6 | **Decisión: el registro quedó bien** | Si quedó mal, el Analista lo completa a mano y vuelve al registro |
+| 7 | Planilla de control | **Asigna el folio del expediente** en su fila |
+| 8 | **Decisión: faltan datos o son ilegibles** | Separa el documento legible del que no lo es |
+| 9 | Maestro de proveedores del ERP | Consulta si el proveedor existe y está vigente |
+| 10 | **Decisión: la relación documento-proveedor es válida** | Tres salidas: válida, no registrado o no vigente, y sin respuesta |
+| 11 | Planilla de control | Registra el proveedor relacionado con su documento |
+| 12 | **Decisión: el monto supera $500.000** | Decide el camino del expediente |
+| 13 | Planilla de control | Escribe el estado: «Aprobado», o «Pendiente» con fecha de aviso y plazo |
+| 14 | Canal de correo | Avisa al proveedor, o pide la revisión y decisión a la Jefatura de Finanzas |
+| 15 | Canal de correo | Recibe la respuesta de la Jefatura |
+| 16 | Motor cognitivo | Extrae la decisión, el responsable y la fecha del cuerpo del mensaje |
+| 17 | **Decisión: la decisión registrada es verificable** | Si no lo es, el Analista la reverifica y vuelve al decisor |
+| 18 | Planilla de control | Registra la decisión, el responsable y la fecha de respuesta |
+| 19 | Canal de correo | Informa al proveedor el resultado |
 
-Las etapas 1 a 5 son el **tronco común**: se aplican a todo documento. La 6 es la **rama del caso B**, que sólo se
-recorre cuando el monto supera el umbral.
-
-### Etapa 1 · Recepción y respaldo del documento
-
-| Campo | Contenido |
-|---|---|
-| Entrada | llega el documento del proveedor con su correo |
-| Sistemas | bandeja de correo · carpeta de almacenamiento |
-| Información | los datos del correo y el archivo adjunto |
-| Reglas | cada correo se procesa **una sola vez**: se marca como leído y se guarda su identificador |
-| Excepción | no aplica: se asume que el proveedor envía el documento |
-| Salida | documento descargado y trazable en la carpeta |
-
-### Etapa 2 · Lectura inteligente del documento (IA)
-
-| Campo | Contenido |
-|---|---|
-| Entrada | documento respaldado |
-| Sistemas | motor cognitivo: único punto con inteligencia artificial |
-| Información | tipo de documento, RUT/ID, monto total y fecha → **cuatro campos** |
-| Reglas | extrae y estandariza los cuatro campos; **no interpreta ni decide** |
-| Excepción | si el motor está saturado o caído, se reintenta; agotados los intentos, el documento va a Contingencia con el motivo «no se pudo leer» y se avisa al analista |
-| Salida | los cuatro campos ordenados, listos para registrar |
-| Intervención humana | **Analista de Adquisiciones** — atiende el aviso y resuelve lo que el motor no pudo leer |
-
-### Etapa 3 · Registro en la planilla y control de calidad
-
-| Campo | Contenido |
-|---|---|
-| Entrada | los cuatro campos extraídos |
-| Sistemas | planilla de control · correo · flujo automatizado |
-| Información | los cuatro campos más un **folio único y correlativo** |
-| Reglas | 1) se registra sin duplicados, comparando folio y proveedor · 2) se verifica que los cuatro datos estén completos y legibles |
-| Excepción | si la escritura falla, completa el **Analista** · si falta un dato o es ilegible, va a Contingencia con su motivo y se pide el reenvío al proveedor |
-| Salida | fila registrada y validada, con su folio |
-| Intervención humana | **Analista de Adquisiciones** — completa el registro |
-
-### Etapa 4 · Validación del proveedor
-
-| Campo | Contenido |
-|---|---|
-| Entrada | datos registrados y validados, con folio |
-| Sistemas | registro de proveedores del ERP · planilla de control |
-| Información | tipo de documento, RUT/ID y folio |
-| Reglas | el proveedor **existe y mantiene una relación vigente** con el documento. Este control no existía en el proceso manual |
-| Excepción | si el servicio no responde, se reintenta y, agotado, va a Contingencia con el motivo «no se pudo consultar» · si el proveedor no está registrado o no está vigente, va a Contingencia con su propio motivo. En todos los casos el estado se escribe antes de cerrar |
-| Salida | relación proveedor-documento validada y vinculada en la planilla |
-| Intervención humana | **Analista de Adquisiciones** — verifica el proveedor en el sistema y resuelve la contingencia |
-
-### Etapa 5 · Evaluación del monto y aprobación directa
-
-| Campo | Contenido |
-|---|---|
-| Entrada | documento validado y vinculado |
-| Sistemas | flujo automatizado · planilla de control · correo |
-| Información | monto total del documento |
-| Reglas | **monto hasta $500.000 → «Aprobado»** · **monto superior a $500.000 → «Pendiente»**, con fecha de aviso y solicitud de revisión a la Jefatura de Finanzas. **El borde se aprueba** |
-| Excepción | monto ausente o ilegible → Contingencia con su motivo: un documento sin monto no se evalúa por monto |
-| Salida | «Aprobado»: se avisa al proveedor · «Pendiente»: la Jefatura recibe los antecedentes por correo |
-
-### Etapa 6 · Resolución de la Jefatura de Finanzas y cierre
-
-| Campo | Contenido |
-|---|---|
-| Entrada | respuesta de la persona responsable de la Jefatura |
-| Sistemas | correo · motor cognitivo · planilla de control |
-| Información | decisión, responsable, fecha de respuesta y folio del documento |
-| Reglas | se extraen los cuatro datos —folio, decisión, responsable y fecha—, se cruzan por folio en la planilla y se registran el estado y el plazo |
-| Excepción | respuesta ambigua o sin responsable → revisión manual del Analista, que libera la respuesta |
-| Salida | planilla actualizada con un cierre verificable y aviso al proveedor |
-| Intervención humana | **Jefatura de Finanzas** decide · **Analista de Adquisiciones** libera |
-
-Cada etapa corresponde a un tramo del proceso futuro definido en el análisis.
+**El folio no se asigna al recibir el aviso**: se asigna cuando el documento entra en la planilla. Por eso todo lo que
+viene después —la consulta al maestro, el estado y el cruce de la respuesta— viaja con ese folio interno.
 
 ---
 
-## 5. Validaciones y reglas de negocio
+## 4. Las cinco decisiones
 
-| # | Regla | Dónde se aplica | Qué evita |
-|---|---|---|---|
-| R1 | **Los datos de entrada están completos** (folio, proveedor, tipo, monto, fecha) | Etapa 1 | Expedientes sin identidad ni responsable |
-| R2 | **Un expediente por folio y proveedor** | Etapas 1 y 4 | Que un reenvío abra un segundo pendiente |
-| R3 | **El borde del umbral se aprueba**: hasta $500.000 → Aprobado; por sobre → Pendiente | Etapa 5 | Discusiones por $500.000 exactos |
-| R4 | **Un monto ausente o ilegible no se interpreta** | Etapas 2 y 3 | Aprobar sobre un número inventado |
-| R5 | **Existencia y vigencia del proveedor** antes de aprobar o dejar pendiente | Etapa 4 | Documentos de proveedores que no corresponden |
-| R6 | **La respuesta vale si trae los cuatro datos**: folio, decisión, responsable y fecha | Etapa 6 | Decisiones atribuidas a quien no las tomó |
-| R7 | **Toda salida deja estado y motivo** | Etapas 2, 3 y 5 | Documentos sin resolver |
-| R8 | **El folio que viaja es interno**, no el número de factura del proveedor | Etapas 1, 4 y 5 | Confundir dos facturas 4521 de proveedores distintos |
+| Decisión | Regla | Qué evita |
+| --- | --- | --- |
+| **¿El registro quedó correctamente en la planilla?** | Si la escritura falló, el expediente no avanza: el Analista completa el registro | Expedientes que siguen sin estar registrados |
+| **¿Faltan datos o son ilegibles?** | Sin los cuatro datos no hay expediente válido: va a contingencia con su motivo | Aprobaciones sobre datos inventados |
+| **¿La relación documento-proveedor existe y está vigente?** | El proveedor debe tener relación vigente con el documento; este control no existía en el proceso manual | Documentos de proveedores que no corresponden |
+| **¿El monto supera $500.000?** | `monto > $500.000` → **Pendiente** · `monto ≤ $500.000` → **Aprobado**. **El borde se aprueba** | Discusión por montos exactos al umbral |
+| **¿La decisión recibida es verificable?** | La respuesta vale si trae folio, decisión, responsable y fecha; si no, se deriva | Decisiones atribuidas a quien no las tomó |
 
 **Estados.** `Aprobado` · `Pendiente` · `Contingencia`. «No aprobado» es un **motivo**, no un cuarto estado.
-**Motivos:** documento (faltante o ilegible) · proveedor (no registrado, no vigente o no se pudo consultar) · decisión (no
-aprobado o sin respaldo) · registro (duplicado).
+**Contingencia** puede quedar escrito en tres momentos —dato faltante, maestro sin respuesta y proveedor no
+vigente—; **Aprobado** y **Pendiente** se escriben una sola vez, al evaluar el umbral.
 
 ---
 
-## 6. Manejo de errores
+## 5. Las contingencias y las dos correcciones manuales
 
-**Criterio.** Se muestra la excepción que **obliga al Analista de Adquisiciones o a otro sistema a actuar**. La que el
-flujo resuelve por dentro —un reintento, una espera— no se muestra; lo que sí se muestra es qué pasa cuando el reintento
-se agota.
+| Qué pasó | Qué hace el proceso | Quién lo resuelve |
+| --- | --- | --- |
+| **Dato faltante o ilegible** | Deja la contingencia y pide el reenvío al proveedor | Analista de Adquisiciones |
+| **El maestro no responde** | Reintenta; agotados los reintentos, registra el estado «Contingencia» con el motivo | Analista de Adquisiciones |
+| **El proveedor no está registrado o no está vigente** | Registra el estado «Contingencia» con su propio motivo | Analista de Adquisiciones |
+| **La escritura en la planilla falló** | No avanza; el expediente vuelve al registro | Analista de Adquisiciones, que completa a mano |
+| **La decisión recibida no es verificable** | No adivina: devuelve el expediente al decisor | Analista de Adquisiciones, que reverifica |
 
-| # | Qué falla | Qué hace el flujo | Quién interviene | Qué queda registrado |
-|---|---|---|---|---|
-| E1 | La escritura en la planilla no quedó | No avanza y devuelve el expediente al inicio de la etapa | **Analista** completa el registro | El expediente, sin cambiar de estado |
-| E2 | Falta un dato o es ilegible | Contingencia y solicitud del dato al proveedor | **Analista** resuelve la contingencia | Estado y motivo |
-| E3 | El proveedor no existe o no está vigente | Contingencia y cierre del expediente | **Analista** verifica en el registro | Estado y motivo |
-| E4 | El registro de proveedores no responde y los reintentos se agotan | Contingencia con el motivo «no se pudo consultar» | **Analista** reintenta o completa manualmente | Estado y motivo |
-| E5 | La decisión no es verificable o es ambigua | **No adivina**: deriva | **Analista** revisa y reenvía al decisor | El expediente sigue Pendiente, con su antigüedad |
-| E6 | Llega una respuesta repetida del mismo folio | Ignora la segunda y conserva la primera | Nadie | Una sola decisión por expediente |
-| E7 | No hay respuesta dentro del plazo | El pendiente se muestra vencido | **Analista** escala | Antigüedad y plazo vencido |
+**Tres motivos distintos, tres caminos distintos.** «No se pudo consultar» no es lo mismo que «no existe», y ninguna de
+las dos es «dato ilegible»: el motivo escrito es lo que permite al Analista saber qué hacer sin volver a investigar.
 
-**Regla general.** Ninguna falla es silenciosa: o queda un estado con motivo, o queda una fila en el registro de fallas.
-**El flujo no reintenta solo**: si algo quedó a medias, lo levanta el Analista de Adquisiciones.
+**Ninguna falla es silenciosa.** O queda el estado con su motivo, o vuelve a una persona. El proceso **no reintenta por
+su cuenta**: si algo quedó a medias, lo levanta el Analista de Adquisiciones.
+
+---
+
+## 6. Puntos de intervención humana
+
+| Punto | Quién | Qué decide | Lo que el proceso **no** hace |
+| --- | --- | --- | --- |
+| **Aprobar o no aprobar** por sobre el umbral | Jefatura de Finanzas | La decisión de negocio | No aprueba ni autoriza pagos |
+| **Completar el registro** cuando la escritura falló | Analista de Adquisiciones | Cómo se corrige el dato | No decide sobre el monto |
+| **Reverificar la decisión** cuando no es verificable | Analista de Adquisiciones | Reenviar al decisor | No redacta la decisión por Finanzas |
+| **Resolver la contingencia** y verificar el motivo | Analista de Adquisiciones | Si el documento sigue o se cierra | No decide sobre el monto |
+
+**El principio que sostiene todo:** *el analista libera, el proceso envía.* Si el analista redactara y enviara la
+respuesta al proveedor, volveríamos al proceso manual.
+
+**Lo que deja de hacer el Analista de Adquisiciones:** copiar el aviso, perseguir la respuesta, actualizar la planilla a
+mano y adivinar cuáles siguen abiertos. **Lo que sigue haciendo la Jefatura de Finanzas:** decidir.
 
 ---
 
 ## 7. Salidas del proceso
 
 | Salida | Formato | Destino |
-|---|---|---|
+| --- | --- | --- |
 | Expediente con estado y motivo | Fila en la planilla | Finanzas y control interno |
 | Antigüedad y plazo por pendiente | Campos calculados | Jefatura de Finanzas |
 | Aviso de pendiente, con el folio en el asunto | Correo | Buzón de Finanzas |
@@ -208,40 +171,28 @@ se agota.
 
 ### Dónde termina cada camino
 
-El tronco fija el final y la rama del caso B lo extiende; el esquema los muestra juntos porque el proceso es uno solo.
-
 | Final | Cuándo | Qué queda |
-|---|---|---|
-| **Aprobado** | en la etapa 5, cuando el monto no supera el umbral | el expediente cierra en Aprobado: sin aviso a Finanzas ni seguimiento |
-| **Pendiente** | después de las etapas 4 y 5 | estado y plazo escritos, y el proveedor notificado: es el único camino con aviso y plazo que medir |
-| **Contingencia** | en las etapas 2, 3 o 5 | estado y motivo registrados antes de cerrar, y el Analista de Adquisiciones a cargo de resolverla |
+| --- | --- | --- |
+| **Aprobado** | cuando el monto no supera el umbral | el expediente cierra en Aprobado, y el proveedor recibe el aviso |
+| **Pendiente** | cuando el monto supera el umbral | estado, fecha de aviso y plazo escritos, y la Jefatura notificada: es el único camino con aviso y plazo que medir |
+| **Contingencia** | cuando falta un dato, el proveedor no corresponde o el maestro no responde | estado y motivo registrados antes de cerrar, y el Analista de Adquisiciones a cargo de resolverla |
 
 ---
 
-## 8. Puntos de intervención humana
+## 8. Alcance y límites
 
-| # | Punto | Quién | Qué decide | Lo que el flujo **no** hace |
-|---|---|---|---|---|
-| H1 | **Aprobar o no aprobar** por sobre el umbral | Jefatura de Finanzas | La decisión de negocio | No aprueba ni autoriza pagos |
-| H2 | **Completar el registro** cuando la escritura falló | Analista de Adquisiciones | Cómo se corrige el dato | No decide |
-| H3 | **Resolver la contingencia** y verificar el motivo | Analista de Adquisiciones | Si el documento sigue o se cierra | No decide sobre el monto |
-| H4 | **Liberar** cuando la decisión no es verificable | Analista de Adquisiciones | Reenviar al decisor | No redacta la decisión por Finanzas |
+**Qué no muestra.** El detalle de implementación —configuraciones, credenciales y pasos internos—: eso corresponde al
+Avance 2.
 
-**El principio que sostiene todo:** *el analista libera, el flujo envía.* Si el analista redactara y enviara la respuesta
-al proveedor, volveríamos al proceso manual.
+**Qué queda fuera del proceso**, y conviene no confundirlo con una corrección:
 
-**Lo que deja de hacer el Analista de Adquisiciones:** copiar el aviso, perseguir la respuesta, actualizar la planilla a
-mano y adivinar cuáles siguen abiertos. **Lo que sigue haciendo la Jefatura de Finanzas:** decidir.
+- **La carga inicial del documento.** El proceso empieza cuando llega el documento del proveedor. Cómo se cargó antes en
+  el sistema de origen —quién lo digitalizó, en qué sistema— ocurre antes y no forma parte de esta solución. **El estado
+  no viaja con el documento:** lo asigna el proceso, y el primero que puede quedar escrito es «Contingencia».
+- **El pago.** El proceso no paga ni autoriza pagos; deja el expediente con su estado y su motivo, y la decisión de
+  pagar es de la Jefatura de Finanzas.
 
----
-
-## 9. Alcance y límites
-
-Este esquema no incluye el detalle de implementación —configuraciones, credenciales y pasos internos—: eso corresponde al
-Avance 2. Tampoco incluye la digitación previa del documento, que es precondición, ni el pago, que queda fuera del
-proceso.
-
----
-
-**Esquema entregado:** `Diagrama_Arquitectura_Logica_Calbuco.pdf` — seis tarjetas en fila, todas con la misma estructura,
-con la continuidad declarada entre una etapa y la siguiente.
+**Qué sí forma parte, aunque sea manual.** Cuando la escritura automática en la planilla falla, o cuando la decisión
+recibida no se puede verificar, **el Analista de Adquisiciones interviene y completa o reverifica a mano**. No es la
+carga inicial del documento: el expediente ya existe, conserva su folio y vuelve al mismo punto del recorrido. Por eso
+la corrección manual se dibuja y la carga inicial no.
