@@ -25,7 +25,7 @@
 
 ---
 
-## 1. Cómo se lee la lámina
+## 1. Cómo se lee el diagrama
 
 | Forma | Significado |
 | --- | --- |
@@ -53,6 +53,13 @@ dependa de una marca. La correspondencia es una sola:
 | `Google Sheets` | Planilla de control | Registra el expediente, el folio, el estado y el plazo |
 | `API ERP Calbuco` | Maestro de proveedores | Confirma existencia y vigencia |
 | `Gmail` | Canal de correo | Avisa al proveedor y recibe la decisión |
+
+**Por qué la planilla aparece cinco veces.** El **título** de una caja nombra el **sistema**; el **subtítulo** dice **qué
+hace en ese paso**. `Google Sheets - Planilla Registro/Control` se repite porque es el mismo sistema en cinco momentos
+distintos: registra la fila del documento, crea o actualiza el folio, deja el proveedor relacionado, escribe el estado
+«Pendiente» con fecha y plazo, y guarda la decisión con su responsable y su fecha. Repetir el título dice **«siempre es
+la misma planilla»**; el subtítulo es el que distingue el paso. Así el diagrama se lee como un rastro: **cada paso deja
+algo escrito en un solo lugar.**
 
 ---
 
@@ -196,3 +203,34 @@ Avance 2.
 recibida no se puede verificar, **el Analista de Adquisiciones interviene y completa o reverifica a mano**. No es la
 carga inicial del documento: el expediente ya existe, conserva su folio y vuelve al mismo punto del recorrido. Por eso
 la corrección manual se dibuja y la carga inicial no.
+
+---
+
+## 9. Qué se construye como subflujo y qué no
+
+**En una frase.** El recorrido tiene **dos puntos** donde no alcanza con hacer algo: hay que **comprobar que se hizo
+bien** y, si no, devolvérselo a una persona. Esas dos piezas se construyen aparte y se prueban aparte. El resto del
+recorrido ocurre **una sola vez, en un solo lugar**, y queda en el flujo principal.
+
+**Por qué importa, en números.** El proceso mueve **280 documentos por día hábil** y hoy cada uno cuesta **5 minutos** de
+trabajo manual. Los dos caminos de corrección son la **única salida que depende de una persona**: si el registro en la
+planilla falla, o si la respuesta de Finanzas no se puede verificar, el expediente **no puede quedar sin estado** — se
+perdería el rastro del documento y el proveedor quedaría sin respuesta. Aislar esas dos piezas es lo que permite
+probarlas sin ejecutar el recorrido completo, y lo que evita que un cambio en una de ellas toque la otra.
+
+**Los dos subflujos del diagrama.**
+
+| Subflujo | Qué comprueba | Si falla |
+|---|---|---|
+| **Registro verificado** | que la fila del documento quedó escrita en la planilla | el Analista la completa a mano y el expediente **vuelve al registro**, con su folio |
+| **Respuesta verificada** | que la decisión de la Jefatura de Finanzas es legible y atribuible a alguien | el Analista revisa y reverifica y el expediente **vuelve a la lectura de la respuesta**, para volver a decidir |
+
+Los dos comparten la misma forma —**comprobar, avisar al Analista con el motivo, esperar y devolver el expediente al
+punto donde se detuvo**—, y por eso se construyen con el mismo criterio aunque comprueben cosas distintas.
+
+**Lo que queda en el flujo principal:** la consulta al registro de proveedores del ERP con sus tres reintentos, la
+evaluación del umbral de **$500.000**, la asignación del folio y las escrituras que no necesitan comprobación. Cada una
+ocurre una sola vez y en un solo punto del recorrido: no se repiten, así que no hay nada que separar.
+
+**En el diagrama.** Los dos recuadros de borde punteado encierran cada subflujo completo —lo que se escribe o se lee, la
+comprobación y el retorno al Analista— y el resto de las cajas queda en el flujo principal.

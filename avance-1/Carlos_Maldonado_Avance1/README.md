@@ -36,7 +36,8 @@ documento llega, y el estado —«Aprobado», «Pendiente» o «Contingencia»�
    contingencias y dos correcciones manuales**; cada caja dice qué sistema actúa y qué deja escrito en la planilla.
    Incluye los roles que intervienen, las reglas de negocio —entre ellas el umbral de **$500.000**, que se aprueba en el
    borde—, **qué pasa cuando un servicio falla** y los cuatro puntos donde interviene el Analista de Adquisiciones o la
-   Jefatura de Finanzas.
+   Jefatura de Finanzas, y en el §9 **qué se construye como subflujo** —los dos recuadros punteados: el **registro
+   verificado** y la **respuesta verificada**, cada uno con su retorno al Analista— y qué queda en el flujo principal.
 4. **Comparación Make y n8n** — `3_comparacion/Comparacion_Make_vs_n8n.md`: ocho criterios ponderados sobre un máximo de
    90 puntos, que dan **72 para n8n y 61 para Make**. **Recomendación: n8n instalado en la infraestructura de la
    empresa**, porque gana en alojamiento y datos, en costo a volumen creciente y en flexibilidad de código; la condición
