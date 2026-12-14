@@ -116,7 +116,7 @@ la ejecución muestra sólo el agente, el normalizador, la compuerta y el regist
 | El monto supera $500.000 | el flujo (`¿El monto supera $500.000 CLP?`) | Jefatura de Finanzas | `Pendiente` |
 | El proveedor no está vigente en el ERP | el flujo (`¿El proveedor esta vigente?`), sobre el dato de la herramienta | Adquisiciones | `Contingencia` |
 | El documento es un reclamo | el flujo (`¿Es un Reclamo?`) | Area de Reclamos | `Contingencia` |
-| El monto es ausente, ilegible o negativo | el flujo (`¿Faltan datos o no se pudo interpretar?`), sobre el centinela `"NULL"` | Proveedor | `Contingencia` |
+| Cualquiera de los cuatro datos (tipo, RUT, monto o fecha) es ausente o ilegible, o el monto es negativo | el flujo (`¿Faltan datos o no se pudo interpretar?`), sobre el centinela `"NULL"` | Proveedor | `Contingencia` |
 | No se reconoció tipo, emisor ni monto | el mismo `Switch`, en su otra salida (`No se pudo interpretar`) | Adquisiciones | `Contingencia` |
 | Nada de lo anterior | el flujo | Area de Finanzas | `Aprobado` |
 

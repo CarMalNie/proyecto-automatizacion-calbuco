@@ -108,7 +108,7 @@ La regla del caso B, tal como la fija la ficha, es la que implementa el flujo:
 |---|---|---|
 | Documento válido de **hasta $500.000 inclusive** | sigue el proceso normal, sin aprobación de la jefatura | compuerta `¿El monto supera $500.000 CLP?` con operador `>`: el límite exacto queda del lado aprobado **por construcción**, y su corrida es una de las pruebas del cierre |
 | Documento por **sobre $500.000** | queda **Pendiente** de Finanzas | ejecución `307` (`$773.571`) y `311` (`$62.472.620`) |
-| **Monto ausente o ilegible** | va a **Contingencia**, no se estima | ejecución `314` |
+| **Dato ausente o ilegible** (cualquiera de los cuatro: tipo, RUT, monto o fecha) | va a **Contingencia**, no se estima | ejecución `314` |
 | El pago | **fuera de alcance** | el flujo no autoriza ni ejecuta pagos |
 
 En una frase: **el caso base dice qué es válido; el caso B dice qué pasa con lo que no se puede aprobar solo.** El Avance 2
