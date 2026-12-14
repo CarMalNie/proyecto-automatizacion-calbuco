@@ -1,0 +1,11 @@
+{
+  "tipo_documento": "Reclamo",
+  "identificador_emisor": null,
+  "monto_total": null,
+  "fecha": "2026-12-06",
+  "estado_documento": "Contingencia",
+  "destino_derivacion": "Area de Reclamos",
+  "motivo_derivacion": "Reclamo: no se atiende en este flujo.",
+  "mensaje": "El documento es un reclamo. Se avisa al Area de Reclamos y queda  con estado \"Contingencia\".",
+  "politica_citada": null
+}

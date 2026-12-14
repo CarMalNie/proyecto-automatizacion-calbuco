@@ -1,0 +1,12 @@
+{
+  "ejecucion": 291,
+  "estado": "success",
+  "segundos": 2.888,
+  "pregunta": "¿A partir de qué monto un documento queda pendiente de aprobación?",
+  "distancia": 0.1634,
+  "documento_mas_cercano": "POL-01",
+  "umbral": 0.35,
+  "rama": "responde",
+  "que_prueba": "con la normativa cerca de la pregunta, el flujo responde citando el codigo del documento",
+  "comparacion_con_la_medicion": "la medicion original dio 0,158; esta corrida 0,1634, dentro de la repetibilidad de +/-0,006"
+}

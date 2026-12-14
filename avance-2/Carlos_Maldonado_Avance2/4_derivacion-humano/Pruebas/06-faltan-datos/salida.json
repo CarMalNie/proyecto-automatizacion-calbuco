@@ -1,0 +1,11 @@
+{
+  "tipo_documento": "Factura",
+  "identificador_emisor": "79.555.111-6",
+  "monto_total": null,
+  "fecha": "2026-12-07",
+  "estado_documento": "Contingencia",
+  "destino_derivacion": "Proveedor",
+  "motivo_derivacion": "Falta un dato o es ilegible: no se aprueba con dato faltante.",
+  "mensaje": "Falta un dato del documento o es ilegible. Se requiere que el proveedor lo informe para continuar.",
+  "politica_citada": null
+}

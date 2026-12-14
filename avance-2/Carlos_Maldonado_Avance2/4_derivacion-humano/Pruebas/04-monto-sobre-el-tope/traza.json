@@ -1,0 +1,34 @@
+{
+  "ejecucion": 311,
+  "caso": "04 — monto sobre el tope (y la compuerta de confianza no se dispara)",
+  "monto_del_documento": 62472620,
+  "distancia": 0.34391693826872605,
+  "umbral": 0.35,
+  "supera_el_umbral": false,
+  "margen": 0.0061,
+  "pregunta_armada": "¿Qué normativa aplica a un Factura por $62472620 del proveedor con estado vigente?",
+  "titulo_recuperado": "[POL-02 | Criterios de aprobación | v1]",
+  "resultado": {
+    "estado": "Pendiente",
+    "destino": "Jefatura de Finanzas"
+  },
+  "que_demuestra": "con un monto absurdo la distancia llega a 0,3439 y aun asi no supera el umbral: la compuerta de confianza no se dispara con preguntas derivadas de documentos",
+  "herramientas": {
+    "buscar_proveedor": {
+      "entrada": {
+        "rut": "79.555.111-6"
+      },
+      "salida": {
+        "codigo": "P-101"
+      }
+    },
+    "consultar_proveedor": {
+      "entrada": {
+        "codigo": "P-101"
+      },
+      "salida": {
+        "response": "{\"codigo\":\"P-101\",\"nombre\":\"Ferretería Andes\",\"estado\":\"vigente\"}"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "caso": "06_erp_caido",
+  "documento_entrada": "06_erp_caido.txt",
+  "ejecucion": 258,
+  "sub_ejecuciones": [
+    {
+      "tool": "buscar_proveedor",
+      "sub_ejecucion": 259
+    }
+  ],
+  "fuente": "execution_data de n8n, campo log del nodo AI Agent; las lineas AI:/Tool: son textuales",
+  "llamadas": 2,
+  "tools": [
+    "buscar_proveedor",
+    "consultar_proveedor"
+  ],
+  "orden_verificado": true,
+  "pasos": [
+    {
+      "orden": 1,
+      "tool": "buscar_proveedor",
+      "args": {
+        "rut": "79.555.111-6"
+      },
+      "respuesta": [
+        {
+          "codigo": "P-101"
+        }
+      ]
+    },
+    {
+      "orden": 2,
+      "tool": "consultar_proveedor",
+      "args": {
+        "codigo": "P-101"
+      },
+      "respuesta": [
+        {
+          "response": "ERROR al consultar el maestro: getaddrinfo ENOTFOUND api-lab :: status: sin status tras 3 intentos"
+        }
+      ]
+    }
+  ],
+  "log_crudo": [
+    "AI: [{\"id\":\"call_13294185448595067541\",\"name\":\"buscar_proveedor\",\"args\":{\"rut\":\"79.555.111-6\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"codigo\":\"P-101\"}]",
+    "AI: [{\"id\":\"call_15676245060156545557\",\"name\":\"consultar_proveedor\",\"args\":{\"codigo\":\"P-101\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"response\":\"ERROR al consultar el maestro: getaddrinfo ENOTFOUND api-lab :: status: sin status tras 3 intentos\"}]"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "tipo_documento": "Factura",
+  "identificador_emisor": "76.111.111-1",
+  "monto_total": 233835,
+  "fecha": "2026-12-05",
+  "estado_documento": "Contingencia",
+  "destino_derivacion": "Adquisiciones",
+  "motivo_derivacion": "El proveedor figura como suspendido en el maestro del ERP.",
+  "mensaje": "El proveedor no esta vigente: requiere una decision de Adquisiciones.",
+  "politica_citada": null
+}

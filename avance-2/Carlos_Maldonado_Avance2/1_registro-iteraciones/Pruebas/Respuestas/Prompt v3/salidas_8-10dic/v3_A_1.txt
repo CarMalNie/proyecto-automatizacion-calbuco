@@ -1,0 +1,5 @@
+[
+  {
+    "salida": "{\"Tipo_Documento\":\"Factura\",\"Identificador_Emisor\":\"76.111.111-1\",\"Monto_Total\":233835,\"Fecha_Documento\":\"2026-12-05\"}"
+  }
+]

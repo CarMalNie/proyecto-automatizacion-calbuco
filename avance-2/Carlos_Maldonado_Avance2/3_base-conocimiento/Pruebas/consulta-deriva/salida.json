@@ -1,0 +1,16 @@
+{
+  "ejecucion": 292,
+  "estado": "success",
+  "segundos": 0.566,
+  "pregunta": "¿Cuál es el plazo de entrega de un pedido a la Región de Los Lagos?",
+  "distancia": 0.4295,
+  "documento_mas_cercano": "POL-04",
+  "umbral": 0.35,
+  "rama": "deriva",
+  "disparador": "baja_confianza",
+  "estado_documento": "Contingencia",
+  "destino_derivacion": "Adquisiciones",
+  "motivo": "La distancia del documento mas cercano (0.4295) supera el umbral de confianza (0.35), falta o esta desactualizada la normativa sobre esta consulta.",
+  "que_prueba": "con la normativa lejos de la pregunta, el flujo no inventa una respuesta: deriva con la distancia",
+  "comparacion_con_la_medicion": "la medicion original dio 0,430; esta corrida 0,4295"
+}

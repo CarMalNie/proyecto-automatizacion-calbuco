@@ -1,0 +1,50 @@
+{
+  "caso": "01_vigente",
+  "documento_entrada": "01_vigente.txt",
+  "ejecucion": 246,
+  "sub_ejecuciones": [
+    {
+      "tool": "buscar_proveedor",
+      "sub_ejecucion": 247
+    }
+  ],
+  "fuente": "execution_data de n8n, campo log del nodo AI Agent; las lineas AI:/Tool: son textuales",
+  "llamadas": 2,
+  "tools": [
+    "buscar_proveedor",
+    "consultar_proveedor"
+  ],
+  "orden_verificado": true,
+  "pasos": [
+    {
+      "orden": 1,
+      "tool": "buscar_proveedor",
+      "args": {
+        "rut": "79.555.111-6"
+      },
+      "respuesta": [
+        {
+          "codigo": "P-101"
+        }
+      ]
+    },
+    {
+      "orden": 2,
+      "tool": "consultar_proveedor",
+      "args": {
+        "codigo": "P-101"
+      },
+      "respuesta": [
+        {
+          "response": "{\"codigo\":\"P-101\",\"nombre\":\"Ferretería Andes\",\"estado\":\"vigente\"}"
+        }
+      ]
+    }
+  ],
+  "log_crudo": [
+    "AI: [{\"id\":\"call_6337544944382076451\",\"name\":\"buscar_proveedor\",\"args\":{\"rut\":\"79.555.111-6\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"codigo\":\"P-101\"}]",
+    "AI: [{\"id\":\"call_6696915618944121374\",\"name\":\"consultar_proveedor\",\"args\":{\"codigo\":\"P-101\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"response\":\"{\\\"codigo\\\":\\\"P-101\\\",\\\"nombre\\\":\\\"Ferretería Andes\\\",\\\"estado\\\":\\\"vigente\\\"}\"}]"
+  ]
+}

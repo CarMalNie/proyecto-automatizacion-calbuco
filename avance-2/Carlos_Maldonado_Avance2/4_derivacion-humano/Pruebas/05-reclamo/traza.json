@@ -1,0 +1,26 @@
+{
+  "ejecucion": 313,
+  "caso": "05 · reclamo",
+  "tipo_reconocido": "Reclamo",
+  "herramientas_llamadas": [],
+  "agente": {
+    "output": "{\"Tipo_Documento\":\"Reclamo\",\"Identificador_Emisor\":\"NULL\",\"Monto_Total\":\"NULL\",\"Fecha_Documento\":\"2026-12-06\",\"Estado_Proveedor\":\"no_verificado\"}"
+  },
+  "nodos_ejecutados": [
+    "Agente Extractor",
+    "Documento",
+    "Es un reclamo",
+    "Google Gemini Chat Model",
+    "Normalizador",
+    "Registro",
+    "When clicking ‘Execute workflow’",
+    "¿Es un Reclamo?"
+  ],
+  "base_consultada": false,
+  "resultado": {
+    "estado": "Contingencia",
+    "destino": "Area de Reclamos"
+  },
+  "politica_citada": null,
+  "que_demuestra": "un reclamo no llega ni al padron ni al ERP: el agente lo reconoce y el flujo lo deriva sin consultar nada"
+}

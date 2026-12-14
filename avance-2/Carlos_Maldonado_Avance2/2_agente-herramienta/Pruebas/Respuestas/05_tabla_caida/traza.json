@@ -1,0 +1,35 @@
+{
+  "caso": "05_padron_caido",
+  "documento_entrada": "05_padron_caido.txt",
+  "ejecucion": 256,
+  "sub_ejecuciones": [
+    {
+      "tool": "buscar_proveedor",
+      "sub_ejecucion": 257
+    }
+  ],
+  "fuente": "execution_data de n8n, campo log del nodo AI Agent; las lineas AI:/Tool: son textuales",
+  "llamadas": 1,
+  "tools": [
+    "buscar_proveedor"
+  ],
+  "orden_verificado": true,
+  "pasos": [
+    {
+      "orden": 1,
+      "tool": "buscar_proveedor",
+      "args": {
+        "rut": "79.555.111-6"
+      },
+      "respuesta": [
+        {
+          "resultado": "ERROR al consultar la tabla: Failed query: SELECT codigo FROM proveedores_no_disponible WHERE identificador_emisor = $1 LIMIT 1;"
+        }
+      ]
+    }
+  ],
+  "log_crudo": [
+    "AI: [{\"id\":\"call_12358953264977544180\",\"name\":\"buscar_proveedor\",\"args\":{\"rut\":\"79.555.111-6\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"resultado\":\"ERROR al consultar la tabla: Failed query: SELECT codigo FROM proveedores_no_disponible WHERE identificador_emisor = $1 LIMIT 1;\"}]"
+  ]
+}

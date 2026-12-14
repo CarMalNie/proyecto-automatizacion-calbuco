@@ -1,0 +1,62 @@
+{
+  "ejecucion": 305,
+  "caso": "01-aprobado",
+  "esperado": {
+    "estado": "Aprobado",
+    "destino": "Area de Finanzas"
+  },
+  "resultado": {
+    "estado": "Aprobado",
+    "destino": "Area de Finanzas"
+  },
+  "coincide": true,
+  "nodos_ejecutados": [
+    "Agente Extractor",
+    "Aprobado",
+    "Documento",
+    "Embedding Pregunta",
+    "Google Gemini Chat Model",
+    "Normalizador",
+    "Registro",
+    "Similitud",
+    "When clicking ‘Execute workflow’",
+    "buscar_proveedor",
+    "consultar_proveedor",
+    "¿El monto supera $500.000 CLP?",
+    "¿El proveedor esta vigente?",
+    "¿Es un Reclamo?",
+    "¿Faltan datos o no se pudo interpretar?",
+    "¿La normativa es cercana?",
+    "¿Qué normativa aplica?"
+  ],
+  "agente": {
+    "output": "{\"Tipo_Documento\":\"Factura\",\"Identificador_Emisor\":\"79.555.111-6\",\"Monto_Total\":184500,\"Fecha_Documento\":\"2026-12-07\",\"Estado_Proveedor\":\"vigente\"}"
+  },
+  "herramientas": {
+    "buscar_proveedor": {
+      "entrada": {
+        "rut": "79.555.111-6"
+      },
+      "salida": {
+        "codigo": "P-101"
+      },
+      "ms": 254
+    },
+    "consultar_proveedor": {
+      "entrada": {
+        "codigo": "P-101"
+      },
+      "salida": {
+        "response": "{\"codigo\":\"P-101\",\"nombre\":\"Ferretería Andes\",\"estado\":\"vigente\"}"
+      },
+      "ms": 25
+    }
+  },
+  "similitud": {
+    "titulo": "[POL-02 | Criterios de aprobación | v1]",
+    "texto": "Solo las facturas y las órdenes de compra entran a la ruta de estado. Un reclamo no se procesa: se informa que corresponde al área de reclamos y queda fuera del alcance de esta ruta, sin enviar correo ni atenderlo. Un documento se clasifica en uno de tres estados. Aprobado: monto legible, mayor o igual que cero, menor o igual a $500.000, y proveedor registrado y vigente; se registra sin enviar correo. Pendiente: monto legible y mayor a $500.000, con proveedor vigente; se envía correo a la Jefatura de Finanzas, que lo revisa y responde. Contingencia: monto ilegible, vacío, igual a cero o negativo; o proveedor no registrado, o proveedor suspendido. Una sola condición de contingencia alcanza para descartar la aprobación automática.",
+    "distancia": 0.30813492217776195
+  },
+  "base_consultada": true,
+  "politica_citada": "[POL-02 | Criterios de aprobación | v1]"
+}

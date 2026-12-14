@@ -1,0 +1,35 @@
+{
+  "ejecucion": 316,
+  "caso": "07 · el documento no se pudo interpretar",
+  "herramientas_llamadas": [],
+  "agente": {
+    "output": "{\"Tipo_Documento\":\"NULL\",\"Identificador_Emisor\":\"NULL\",\"Monto_Total\":\"NULL\",\"Fecha_Documento\":\"NULL\",\"Estado_Proveedor\":\"no_verificado\"}"
+  },
+  "normalizador": {
+    "tipo_documento": null,
+    "identificador_emisor": null,
+    "monto_total": null,
+    "fecha": null,
+    "estado_proveedor": "no_verificado",
+    "falta_dato": "si",
+    "extraccion_vacia": "si",
+    "error_normalizacion": false
+  },
+  "nodos_ejecutados": [
+    "Agente Extractor",
+    "Documento",
+    "Google Gemini Chat Model",
+    "No se pudo interpretar",
+    "Normalizador",
+    "Registro",
+    "When clicking ‘Execute workflow’",
+    "¿Es un Reclamo?",
+    "¿Faltan datos o no se pudo interpretar?"
+  ],
+  "base_consultada": false,
+  "resultado": {
+    "estado": "Contingencia",
+    "destino": "Adquisiciones"
+  },
+  "que_demuestra": "cuando no se reconoce nada, el destino es el analista y no el proveedor: no hay documento que completar"
+}

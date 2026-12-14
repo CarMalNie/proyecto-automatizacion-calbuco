@@ -1,0 +1,11 @@
+{
+  "tipo_documento": "Factura",
+  "identificador_emisor": "79.555.111-6",
+  "monto_total": 773571,
+  "fecha": "2026-12-09",
+  "estado_documento": "Pendiente",
+  "destino_derivacion": "Jefatura de Finanzas",
+  "motivo_derivacion": "El monto (773571) supera el limite de negocio de $500.000: la decision no es del agente.",
+  "mensaje": "El monto supera el tope de negocio: requiere decision de Jefatura de Finanzas.",
+  "politica_citada": "[POL-02 | Criterios de aprobación | v1]"
+}

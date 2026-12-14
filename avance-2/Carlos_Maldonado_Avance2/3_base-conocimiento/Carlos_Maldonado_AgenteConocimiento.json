@@ -1,0 +1,292 @@
+{
+  "name": "Calbuco - Consulta de similitud",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7704b8a9-7a51-4656-ae96-c91ca23326d4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n     titulo,\n     texto,\n     embedding <=> '{{ JSON.stringify($json.embedding.values) }}'::vector AS distancia\n   FROM conocimiento_calbuco\n   ORDER BY distancia\n   LIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ab895d84-b0cf-4597-9d9b-5460920c12f3",
+      "name": "Similitud",
+      "credentials": {
+        "postgres": {
+          "id": "p4oCuDpCzrvNEYyp",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n     \"content\": {\n       \"parts\": [{ \"text\": {{ JSON.stringify($json.pregunta) }} }]\n     },\n     \"outputDimensionality\": 768\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c9db2f4f-5c11-49b5-9303-bc92fe8c9758",
+      "name": "Embedding pregunta",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Bkgo58onDpZc5Mhg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ee792fd3-ea29-4471-a15a-a4cc860f87b6",
+              "leftValue": "={{ $json.distancia }}",
+              "rightValue": 0.35,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "c6c2b11c-fcf2-42f7-b115-e4638f68022e",
+      "name": "Umbral de confianza"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6fc51faa-84dd-4719-bf08-bbf1644429ce",
+              "name": "estado",
+              "value": "Contingencia",
+              "type": "string"
+            },
+            {
+              "id": "ab425266-267a-4899-be0d-1edaaf9cfae6",
+              "name": "disparador",
+              "value": "baja_confianza",
+              "type": "string"
+            },
+            {
+              "id": "081e9bbd-47ef-4542-81c4-34edd4f76e1f",
+              "name": "destino",
+              "value": "Adquisiciones",
+              "type": "string"
+            },
+            {
+              "id": "d141becb-5ac8-4873-88dd-631e57f7e279",
+              "name": "documento_mas_cercano",
+              "value": "={{ $json.titulo }}",
+              "type": "string"
+            },
+            {
+              "id": "ba33fa5a-87f5-46d7-b4a5-1de0f95ec436",
+              "name": "motivo",
+              "value": "=La distancia del documento más cercano ({{$json.distancia.toFixed(4) }}) supera el umbral de confianza (0.35), falta o está desactualizada la normativa sobre esta consulta.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "5c816178-add2-47e5-9384-da86e924329f",
+      "name": "Derivar"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96ed8cbe-c752-4a89-9686-bc61149e0d58",
+              "name": "pregunta",
+              "value": "¿A partir de qué monto un documento queda pendiente de aprobación?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b752dd2c-07b3-40f5-b423-5b718c934d82",
+      "name": "Pregunta"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= Eres el asistente de adquisiciones de Distribuidora Calbuco.\n\n   Responde la consulta del operador usando SOLO el documento de política que aparece abajo.\n   Si el documento no alcanza para responder, dilo explícitamente; no completes con lo que recuerdes.\n   Cierra la respuesta citando el identificador del documento, entre corchetes.\n\n   Documento: {{ $json.titulo }}\n\n   {{ $json.texto }}\n\n   CONSULTA DEL OPERADOR:\n   {{ $('Pregunta').first().json.pregunta }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "1f8268fd-2f7e-4448-983d-991fe56dfe68",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        992,
+        304
+      ],
+      "id": "fc098304-965e-41cb-9902-436d440074af",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Bkgo58onDpZc5Mhg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Pregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embedding pregunta": {
+      "main": [
+        [
+          {
+            "node": "Similitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Similitud": {
+      "main": [
+        [
+          {
+            "node": "Umbral de confianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Umbral de confianza": {
+      "main": [
+        [
+          {
+            "node": "Derivar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pregunta": {
+      "main": [
+        [
+          {
+            "node": "Embedding pregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4e1c6dc5-2080-4af9-ac78-12c54304ef65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "beb0e11b27ebeae40d994be8127c0e8946672be1f38d2ff4c5dbb1d51e43593d"
+  },
+  "nodeGroups": [],
+  "id": "Kim5l6DZs5p729gY",
+  "tags": []
+}

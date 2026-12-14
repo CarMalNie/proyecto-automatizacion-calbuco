@@ -1,0 +1,11 @@
+{
+  "tipo_documento": null,
+  "identificador_emisor": null,
+  "monto_total": null,
+  "fecha": null,
+  "estado_documento": "Contingencia",
+  "destino_derivacion": "Adquisiciones",
+  "motivo_derivacion": "El documento no se pudo interpretar: no se reconocio el tipo, ni el emisor, ni el monto. Requiere revision del \"Analista de Adquisiciones\".",
+  "mensaje": "No se pudo interpretar el documento: requiere revision del \"Analista\".",
+  "politica_citada": null
+}

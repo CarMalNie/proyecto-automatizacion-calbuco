@@ -1,0 +1,35 @@
+{
+  "caso": "03_no_registrado",
+  "documento_entrada": "03_no_registrado.txt",
+  "ejecucion": 250,
+  "sub_ejecuciones": [
+    {
+      "tool": "buscar_proveedor",
+      "sub_ejecucion": 251
+    }
+  ],
+  "fuente": "execution_data de n8n, campo log del nodo AI Agent; las lineas AI:/Tool: son textuales",
+  "llamadas": 1,
+  "tools": [
+    "buscar_proveedor"
+  ],
+  "orden_verificado": true,
+  "pasos": [
+    {
+      "orden": 1,
+      "tool": "buscar_proveedor",
+      "args": {
+        "rut": "96.888.444-2"
+      },
+      "respuesta": [
+        {
+          "resultado": "NO_REGISTRADO: el RUT 96888444-2 no figura en el tabla de proveedores"
+        }
+      ]
+    }
+  ],
+  "log_crudo": [
+    "AI: [{\"id\":\"call_4151283164512076082\",\"name\":\"buscar_proveedor\",\"args\":{\"rut\":\"96.888.444-2\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"resultado\":\"NO_REGISTRADO: el RUT 96888444-2 no figura en el tabla de proveedores\"}]"
+  ]
+}

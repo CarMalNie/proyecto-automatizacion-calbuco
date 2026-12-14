@@ -1,0 +1,149 @@
+{
+  "name": "Calbuco - Carga de base de conocimiento",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "34e84ffc-06c4-43c3-8090-98b940aabd88",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Carga del corpus de conocimiento del agente de Calbuco (Avance 2).\n//\n// Este nodo declara los cuatro documentos normativos que el flujo consulta por similitud\n// antes de que el agente responda. Cada uno se vectoriza con `gemini-embedding-001`\n// (768 dimensiones) en el nodo siguiente y se guarda en la tabla `conocimiento_calbuco`,\n// que es la base de conocimiento del agente.\n//\n// Campo `titulo`: convencion `[POL-NN | Nombre | vN]`. El codigo permite citar la norma en\n// la respuesta; la version permite reemplazar un documento sin pisar el anterior.\n// Campo `origen`: de que area de negocio sale la regla.\n//\n// ALCANCE: el proceso clasifica ESTADOS de documento segun monto, tipo y estado del\n// proveedor. No ejecuta ni autoriza pagos, y ningun texto debe sugerir lo contrario.\n//\n// n8n ejecuta el nodo siguiente una vez por item, asi que los cuatro documentos se\n// convierten en cuatro vectores sin necesidad de un nodo de iteracion.\n\nconst documentos = [\n  {\n    titulo: '[POL-01 | Política de umbral | v1]',\n    origen: 'Política interna de adquisiciones — umbral fijado por la Jefatura de Finanzas',\n    texto: 'Todo documento recibido se compara con un umbral de $500.000. Si el monto total es menor o igual a $500.000, el documento queda Aprobado y se registra sin intervención humana. Si el monto total es mayor a $500.000, el documento queda Pendiente y se deriva a la Jefatura de Finanzas, que lo revisa y decide si corresponde aprobarlo. El borde exacto de $500.000 se considera Aprobado: el umbral es inclusivo hacia abajo. El umbral no depende del tipo de documento ni del proveedor.',\n  },\n  {\n    titulo: '[POL-02 | Criterios de aprobación | v1]',\n    origen: 'Política interna de adquisiciones — criterios de clasificación de documentos',\n    texto: 'Solo las facturas y las órdenes de compra entran a la ruta de estado. Un reclamo no se procesa: se informa que corresponde al área de reclamos y queda fuera del alcance de esta ruta, sin enviar correo ni atenderlo. Un documento se clasifica en uno de tres estados. Aprobado: monto legible, mayor o igual que cero, menor o igual a $500.000, y proveedor registrado y vigente; se registra sin enviar correo. Pendiente: monto legible y mayor a $500.000, con proveedor vigente; se envía correo a la Jefatura de Finanzas, que lo revisa y responde. Contingencia: monto ilegible, vacío, igual a cero o negativo; o proveedor no registrado, o proveedor suspendido. Una sola condición de contingencia alcanza para descartar la aprobación automática.',\n  },\n  {\n    titulo: '[POL-03 | Estados de proveedor | v1]',\n    origen: 'Maestro de proveedores del ERP de Calbuco — significado de cada estado',\n    texto: 'El estado de un proveedor se consulta en el maestro del ERP de Calbuco por su código. Vigente: puede recibir documentos y ser procesado por la ruta de estado. Suspendido: existe en el maestro, pero no debe ser procesado por la ruta de estado; todo documento suyo queda en Contingencia hasta que adquisiciones resuelva la suspensión. No registrado: el RUT del emisor no aparece en el maestro ni en el registro propio, el flujo no puede identificar al emisor y el documento queda en Contingencia. La suspensión no se revierte automáticamente: la resuelve una persona.',\n  },\n  {\n    titulo: '[POL-04 | Catálogo de proveedores | v1]',\n    origen: 'Maestro de proveedores del ERP de Calbuco — registro vigente a la fecha de esta versión',\n    texto: 'El maestro de proveedores del ERP de Calbuco tiene tres registros en esta versión: P-101 Ferretería Andes, vigente; P-102 Transportes del Sur, vigente; P-103 Insumos Norte, suspendido. Cualquier otro emisor cuyo RUT no aparezca en el maestro ni en el registro propio se trata como proveedor no registrado y su documento queda en Contingencia. El código del proveedor no aparece en el correo ni en el documento: se obtiene buscando el RUT del emisor. El maestro solo resuelve por código, no por nombre ni por RUT.',\n  },\n];\n\nreturn documentos.map((documento) => ({ json: documento }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "9d337519-400b-40e6-9a7e-c1c77bb6cd9f",
+      "name": "Documentos"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n     \"content\": {\n       \"parts\": [{ \"text\": {{ JSON.stringify($json.texto) }} }]\n     },\n     \"outputDimensionality\": 768\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "561c83a9-3af1-430f-b9a4-42a2b5f16e2b",
+      "name": "Embeddings",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Bkgo58onDpZc5Mhg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Construye el INSERT de cada documento con su vector.\n//\n// El nodo anterior (`Embeddings`) devuelve SOLO la respuesta de la API: n8n reemplaza el\n// item con el cuerpo de la respuesta, así que los datos del documento se pierden en ese\n// paso. Acá se recuperan desde el nodo `Documentos` y se combinan por posición.\n//\n// La combinación por índice es segura porque n8n conserva el orden 1:1 entre un nodo y el\n// siguiente cuando cada item de entrada produce exactamente un item de salida. El control\n// de longitudes de abajo convierte una desalineación silenciosa en un error explícito.\n//\n// El SQL se arma con los valores escapados (comilla simple duplicada), no con parámetros:\n// el campo `Query Parameters` del nodo Postgres separa por comas después de resolver\n// expresiones, y estos textos tienen comas y apóstrofos. El corpus es fijo y propio, no\n// entrada de usuario.\n\nconst documentos = $('Documentos').all();\nconst respuestas = $input.all();\n\nif (documentos.length !== respuestas.length) {\n  throw new Error(\n    'Desalineados: ' + documentos.length + ' documentos y ' + respuestas.length +\n    ' respuestas. Revisar que el nodo Embeddings no haya descartado items.'\n  );\n}\n\nconst DIMENSION = 768;\n\nfunction literalSql(texto) {\n  return \"'\" + String(texto).replace(/'/g, \"''\") + \"'\";\n}\n\nreturn respuestas.map((respuesta, indice) => {\n  const documento = documentos[indice].json;\n  const valores = respuesta.json && respuesta.json.embedding ? respuesta.json.embedding.values : null;\n\n  if (!Array.isArray(valores) || valores.length !== DIMENSION) {\n    throw new Error(\n      'Dimension inesperada en \"' + documento.titulo + '\": ' +\n      (Array.isArray(valores) ? valores.length : 'sin vector') +\n      '. Se esperaban ' + DIMENSION + '.'\n    );\n  }\n\n  const vectorLiteral = '[' + valores.join(',') + ']';\n\n  return {\n    json: {\n      titulo: documento.titulo,\n      origen: documento.origen,\n      dimension: valores.length,\n      sql:\n        'INSERT INTO conocimiento_calbuco (titulo, texto, embedding, origen) VALUES (' +\n        literalSql(documento.titulo) + ', ' +\n        literalSql(documento.texto) + ', ' +\n        literalSql(vectorLiteral) + '::vector, ' +\n        literalSql(documento.origen) +\n        ') ON CONFLICT (titulo) DO NOTHING;',\n    },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "44ad7b58-46fb-40dd-b75a-9bf3487c549e",
+      "name": "Armar INSERT"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.sql }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "5698e328-51f9-493f-85e4-36cff2ec36a3",
+      "name": "Consulta SQL",
+      "credentials": {
+        "postgres": {
+          "id": "p4oCuDpCzrvNEYyp",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos": {
+      "main": [
+        [
+          {
+            "node": "Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings": {
+      "main": [
+        [
+          {
+            "node": "Armar INSERT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar INSERT": {
+      "main": [
+        [
+          {
+            "node": "Consulta SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0808c696-386d-489c-8323-7891b43bb00a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "beb0e11b27ebeae40d994be8127c0e8946672be1f38d2ff4c5dbb1d51e43593d"
+  },
+  "nodeGroups": [],
+  "id": "iZ92DxC92UsMe2Hi",
+  "tags": []
+}

@@ -1,0 +1,29 @@
+caso: 03
+rut: 96.888.444-2
+----------------------------------------------------------------------
+
+FACTURA ELECTRONICA
+N° 004988
+
+Emisor: Comercial Andes Ltda.
+RUT: 96.888.444-2
+Giro: Distribucion de articulos de ferreteria
+Direccion: Camino Chinquihue 820, Puerto Montt
+
+Receptor: Distribuidora Calbuco SpA
+RUT: 96.540.220-7
+
+Fecha de emision: 05-12-2026
+
+Detalle:
+010  Tornillos autoperforantes 1"        40 cajas   $8.900    $356.000
+015  Perfiles metalicos 2x2              120 un    $12.400   $1.488.000
+022  Sellos de goma industrial            30 un     $3.200     $96.000
+
+Neto        $1.940.000
+IVA 19%       $368.600
+TOTAL       $■??.■00
+
+Observacion al pie: "el total fue corregido a mano en la copia que se envia"
+
+Condicion de pago: contado

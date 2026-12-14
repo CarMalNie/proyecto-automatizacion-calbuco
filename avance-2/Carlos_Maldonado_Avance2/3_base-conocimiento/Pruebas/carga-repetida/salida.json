@@ -1,0 +1,16 @@
+{
+  "ejecucion": 289,
+  "estado": "success",
+  "tabla_antes": 4,
+  "tabla_despues": 4,
+  "que_prueba": "re-ejecutar la carga no duplica: el titulo es la clave y la sentencia usa ON CONFLICT",
+  "como_se_verifico": "SELECT count(*) antes y despues de la segunda corrida",
+  "rastro_del_payload": ":\"48\"},\"When clicking ‘Execute workflow’\",\"n8n-nodes-base.manualTrigger\",[],[],\"success\",{\"main\":\"49\"},[\"50\"],[],{\"main\"",
+  "ids_tras_la_segunda_corrida": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "observacion": "siguen siendo los mismos ids de la primera corrida: no se insertaron filas 9 a 12"
+}

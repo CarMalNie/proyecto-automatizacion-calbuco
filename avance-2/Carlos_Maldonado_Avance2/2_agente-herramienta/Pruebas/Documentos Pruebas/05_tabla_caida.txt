@@ -1,0 +1,27 @@
+caso: 05
+rut: 79.555.111-6
+nota: la consulta a la tabla falla en esta corrida (SQL apuntando a una tabla inexistente)
+----------------------------------------------------------------------
+
+FACTURA ELECTRONICA
+N° 004577
+
+Emisor: Ferretería Andes SpA
+RUT: 79.555.111-6
+Giro: Comercio al por mayor de articulos de ferreteria
+Direccion: Av. Los Aromos 1240, Calbuco
+
+Receptor: Distribuidora Calbuco SpA
+RUT: 96.540.220-7
+
+Fecha de emision: 07-12-2026
+
+Detalle:
+010  Perfiles metalicos 2x2              24 un       $5.000    $120.000
+015  Guantes de seguridad industrial     14 pares    $2.503     $35.042
+
+Neto        $155.042
+IVA 19%      $29.458
+TOTAL       $184.500
+
+Condicion de pago: 30 dias

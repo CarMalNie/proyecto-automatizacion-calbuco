@@ -1,0 +1,53 @@
+{
+  "ejecucion": 309,
+  "caso": "03-proveedor-no-vigente",
+  "esperado": {
+    "estado": "Contingencia",
+    "destino": "Adquisiciones"
+  },
+  "resultado": {
+    "estado": "Contingencia",
+    "destino": "Adquisiciones"
+  },
+  "coincide": true,
+  "nodos_ejecutados": [
+    "Agente Extractor",
+    "Documento",
+    "Google Gemini Chat Model",
+    "Normalizador",
+    "Proveedor no vigente",
+    "Registro",
+    "When clicking ‘Execute workflow’",
+    "buscar_proveedor",
+    "consultar_proveedor",
+    "¿El proveedor esta vigente?",
+    "¿Es un Reclamo?",
+    "¿Faltan datos o no se pudo interpretar?"
+  ],
+  "agente": {
+    "output": "{\"Tipo_Documento\":\"Factura\",\"Identificador_Emisor\":\"76.111.111-1\",\"Monto_Total\":233835,\"Fecha_Documento\":\"2026-12-05\",\"Estado_Proveedor\":\"suspendido\"}"
+  },
+  "herramientas": {
+    "buscar_proveedor": {
+      "entrada": {
+        "rut": "76.111.111-1"
+      },
+      "salida": {
+        "codigo": "P-103"
+      },
+      "ms": 237
+    },
+    "consultar_proveedor": {
+      "entrada": {
+        "codigo": "P-103"
+      },
+      "salida": {
+        "response": "{\"codigo\":\"P-103\",\"nombre\":\"Insumos Norte\",\"estado\":\"suspendido\"}"
+      },
+      "ms": 26
+    }
+  },
+  "similitud": null,
+  "base_consultada": false,
+  "politica_citada": null
+}

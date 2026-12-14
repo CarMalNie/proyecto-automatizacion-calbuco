@@ -1,0 +1,42 @@
+{
+  "ejecucion": 314,
+  "caso": "06 · falta el monto",
+  "monto_del_documento": null,
+  "herramientas": {
+    "buscar_proveedor": {
+      "entrada": {
+        "rut": "79.555.111-6"
+      },
+      "salida": {
+        "codigo": "P-101"
+      }
+    },
+    "consultar_proveedor": {
+      "entrada": {
+        "codigo": "P-101"
+      },
+      "salida": {
+        "response": "{\"codigo\":\"P-101\",\"nombre\":\"Ferretería Andes\",\"estado\":\"vigente\"}"
+      }
+    }
+  },
+  "nodos_ejecutados": [
+    "Agente Extractor",
+    "Documento",
+    "Faltan datos",
+    "Google Gemini Chat Model",
+    "Normalizador",
+    "Registro",
+    "When clicking ‘Execute workflow’",
+    "buscar_proveedor",
+    "consultar_proveedor",
+    "¿Es un Reclamo?",
+    "¿Faltan datos o no se pudo interpretar?"
+  ],
+  "base_consultada": false,
+  "resultado": {
+    "estado": "Contingencia",
+    "destino": "Proveedor"
+  },
+  "que_demuestra": "el monto ilegible queda en null y no se reconstruye con neto + IVA (que sumaban 184.500): el documento se deriva al proveedor"
+}

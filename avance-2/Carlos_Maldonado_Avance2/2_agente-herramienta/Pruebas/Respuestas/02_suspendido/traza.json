@@ -1,0 +1,50 @@
+{
+  "caso": "02_suspendido",
+  "documento_entrada": "02_suspendido.txt",
+  "ejecucion": 248,
+  "sub_ejecuciones": [
+    {
+      "tool": "buscar_proveedor",
+      "sub_ejecucion": 249
+    }
+  ],
+  "fuente": "execution_data de n8n, campo log del nodo AI Agent; las lineas AI:/Tool: son textuales",
+  "llamadas": 2,
+  "tools": [
+    "buscar_proveedor",
+    "consultar_proveedor"
+  ],
+  "orden_verificado": true,
+  "pasos": [
+    {
+      "orden": 1,
+      "tool": "buscar_proveedor",
+      "args": {
+        "rut": "76.111.111-1"
+      },
+      "respuesta": [
+        {
+          "codigo": "P-103"
+        }
+      ]
+    },
+    {
+      "orden": 2,
+      "tool": "consultar_proveedor",
+      "args": {
+        "codigo": "P-103"
+      },
+      "respuesta": [
+        {
+          "response": "{\"codigo\":\"P-103\",\"nombre\":\"Insumos Norte\",\"estado\":\"suspendido\"}"
+        }
+      ]
+    }
+  ],
+  "log_crudo": [
+    "AI: [{\"id\":\"call_15833808470129039867\",\"name\":\"buscar_proveedor\",\"args\":{\"rut\":\"76.111.111-1\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"codigo\":\"P-103\"}]",
+    "AI: [{\"id\":\"call_14931587680510085852\",\"name\":\"consultar_proveedor\",\"args\":{\"codigo\":\"P-103\"},\"type\":\"tool_call\"}]",
+    "Tool: [{\"response\":\"{\\\"codigo\\\":\\\"P-103\\\",\\\"nombre\\\":\\\"Insumos Norte\\\",\\\"estado\\\":\\\"suspendido\\\"}\"}]"
+  ]
+}

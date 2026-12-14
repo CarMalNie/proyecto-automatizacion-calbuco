@@ -1,0 +1,17 @@
+{
+  "ejecucion": 288,
+  "estado": "success",
+  "tabla_antes": 0,
+  "tabla_despues": 4,
+  "que_prueba": "el workflow de carga crea las cuatro politicas desde una tabla vacia",
+  "como_se_verifico": "DELETE de las 4 filas antes de correr; SELECT count(*) despues",
+  "sentencia_que_ejecuta": "INSERT INTO conocimiento_calbuco (titulo, texto, embedding, origen) VALUES (..., '[...]'::vector, ...) ON CONFLICT (titulo) DO NOTHING;",
+  "rastro_del_payload": ":\"48\"},\"When clicking ‘Execute workflow’\",\"n8n-nodes-base.manualTrigger\",[],[],\"success\",{\"main\":\"49\"},[\"50\"],[],{\"main\"",
+  "ids_insertados": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "observacion": "los ids 5 a 8 son nuevos: las filas originales (1 a 4) se habian borrado, asi que estas las creo el workflow"
+}

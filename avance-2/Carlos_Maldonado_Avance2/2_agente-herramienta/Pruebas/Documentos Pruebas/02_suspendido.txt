@@ -1,0 +1,26 @@
+caso: 02
+rut: 76.111.111-1
+----------------------------------------------------------------------
+
+FACTURA ELECTRONICA
+N° 004521
+
+Emisor: Insumos Norte Ltda.
+RUT: 76.111.111-1
+Giro: Comercio al por mayor de insumos industriales
+Direccion: Av. Los Industriales 1450, Puerto Montt
+
+Receptor: Distribuidora Calbuco SpA
+RUT: 96.540.220-7
+
+Fecha de emision: 05-12-2026
+
+Detalle:
+020  Guantes de seguridad industrial    200 un    $520    $104.000
+031  Cascos de proteccion dieléctrica    50 un    $1.850     $92.500
+
+Neto        $196.500
+IVA 19%      $37.335
+TOTAL       $233.835
+
+Condicion de pago: 30 dias

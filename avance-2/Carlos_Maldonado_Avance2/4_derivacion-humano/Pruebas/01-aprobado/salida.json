@@ -1,0 +1,11 @@
+{
+  "tipo_documento": "Factura",
+  "identificador_emisor": "79.555.111-6",
+  "monto_total": 184500,
+  "fecha": "2026-12-07",
+  "estado_documento": "Aprobado",
+  "destino_derivacion": "Area de Finanzas",
+  "motivo_derivacion": "Dentro de los limites: monto bajo el tope de $500.000, proveedor vigente y normativa respaldada.",
+  "mensaje": "Documento aprobado: queda disponible para el Area de Finanzas.",
+  "politica_citada": "[POL-02 | Criterios de aprobación | v1]"
+}
