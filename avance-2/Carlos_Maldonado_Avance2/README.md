@@ -6,28 +6,16 @@ Responde, para el área de adquisiciones de Distribuidora Calbuco SpA, una sola 
 que llega: **¿este documento se puede aprobar, o tiene que mirarlo una persona?** — extrayendo cuatro datos con un
 modelo, consultando el estado del proveedor en el ERP y la normativa interna, y derivando lo que no puede decidir solo.
 
-**Impacto en Calbuco:** cada documento queda clasificado con estado, destino y motivo, y solo llega a una persona lo que
-las reglas no pueden resolver solas. El flujo no reemplaza la decisión de Finanzas ni de Adquisiciones: la ordena y la
-deja registrada.
-
 ## Contenido de la entrega
-
-Las cuatro piezas responden a las cuatro dimensiones de la rúbrica y se encadenan en un solo flujo. Cada una resuelve
-una pregunta concreta del proceso: qué datos trae el documento, de quién es el proveedor, qué normativa lo respalda y
-quién decide cuando el flujo no puede hacerlo solo.
 
 1. **Registro de iteraciones:** `1_registro-iteraciones/Carlos_Maldonado_registro_iteraciones.md`. La versión más
    reciente del prompt es la **v3 — few-shot con descomposición en pasos**, y es la que corre el agente entregado: el
    `System Message` del flujo es la v3 más un bloque de herramientas (6.951 bytes, transcrito completo en
-   `2_agente-herramienta/Carlos_Maldonado_AgenteHerramienta.md` §5.1). **Contexto e impacto:** el prompt es la única
-   entrada del modelo al documento; medir v1, v2 y v3 es lo que permite exigir cuatro claves estables y evitar que el
-   agente invente datos que el papel no trae.
+   `2_agente-herramienta/Carlos_Maldonado_AgenteHerramienta.md` §5.1).
 2. **Agente con herramienta:** `2_agente-herramienta/Carlos_Maldonado_AgenteHerramienta.json`, más el subflujo
    `Carlos_Maldonado_BuscarProveedor.json`. Invoca un **servicio externo real**: el maestro de proveedores del ERP de
    Calbuco (`api-lab`, por HTTP) y la tabla de proveedores del Postgres operativo, a través de dos herramientas que el
-   agente usa en orden — primero el RUT, después el estado. **Contexto e impacto:** el documento no trae el estado del
-   proveedor; consultarlo en el ERP evita aprobar a un proveedor suspendido o inexistente y deja el orden de las
-   consultas auditado.
+   agente usa en orden — primero el RUT, después el estado.
 3. **Base de conocimiento:** `3_base-conocimiento/Carlos_Maldonado_BaseConocimiento.md`. Cuatro documentos propios —
    `POL-01` umbral, `POL-02` criterios de aprobación, `POL-03` estados de proveedor y `POL-04` catálogo de
    proveedores— vectorizados con `gemini-embedding-001` en 768 dimensiones. La pregunta de ejemplo con la que se fijó
@@ -37,25 +25,17 @@ quién decide cuando el flujo no puede hacerlo solo.
    `3_base-conocimiento/Carlos_Maldonado_AgenteConocimiento.json` —con su título, su texto y su distancia, y captura en
    `Pruebas/consulta-responde/documento-en-el-prompt.png`—, que es donde el agente responde citando el código; en el
    flujo integrado esa misma distancia alimenta la compuerta de confianza y la política recuperada queda en
-   `politica_citada` como respaldo de la decisión. Son el mismo dato en dos papeles distintos. **Contexto e impacto:**
-   la normativa cambia fuera del flujo; tenerla vectorizada permite citar la política vigente y detectar si el caso
-   queda fuera de cobertura, sin reescribir el prompt ni el workflow.
+   `politica_citada` como respaldo de la decisión. Son el mismo dato en dos papeles distintos.
 4. **Derivación a humano:** `4_derivacion-humano/Carlos_Maldonado_LimitesAgente.md`, con el registro de las siete salidas en
    `4_derivacion-humano/Carlos_Maldonado_RegistroIntegrado.md`. Dos condiciones explícitas: la **distancia del
    documento recuperado mayor a 0,35**, que protege la decisión de responder sin normativa, y el **monto mayor a
-   $500.000**, que protege la autoridad de gasto —quién puede aprobar— que el agente no tiene. **Contexto e impacto:**
-   no toda decisión se puede automatizar; derivar al responsable correcto con motivo y destino evita que el flujo
-   decida sobre lo que no le corresponde y reduce el retrabajo de Adquisiciones.
+   $500.000**, que protege la autoridad de gasto —quién puede aprobar— que el agente no tiene.
 
 ## Workflow integrado
 
 **`Carlos_Maldonado_AgenteAvance2.json`** — 23 nodos que conectan de punta a punta el agente, las dos herramientas, la
 base de conocimiento y las derivaciones en un solo flujo: documento que entra, cuatro compuertas de decisión y una
 salida registrada con estado, destino y motivo.
-
-**Contexto e impacto:** las cuatro piezas anteriores prueban capacidades por separado; el integrado las conecta para que
-una sola ejecución produzca la decisión. Las siete salidas posibles —una por cada combinación de compuertas— están
-cubiertas y evidenciadas, así que cada excepción del proceso tiene un destino conocido.
 
 ## Qué no pude completar
 
@@ -64,28 +44,24 @@ integrado tienen su ejecución con captura, salida y traza.
 
 Cuatro cosas no son un pendiente sino **alcance declarado del Avance Final**: el envío de los avisos por correo, la
 entrada del documento por correo o desde Drive, la escritura del documento en la base y el **segundo agente de IA** que
-interpreta la respuesta de Finanzas (§4). **Contexto e impacto:** distinguir alcance de pendiente real evita prometer lo
-que aún no se construyó y deja explícito el traspaso al Avance Final.
+interpreta la respuesta de Finanzas (§4).
 
 Para ejecutar en otro equipo no hay que adaptar nada del flujo: hay que cumplir los requisitos del §3 y, si algo no
 arranca, mirar la tabla del **§5.2**, que cubre los seis únicos puntos que dependen del entorno —credenciales, clave del
 ERP, identificador del subflujo, dirección interna, servidor de base y migración del padrón— y cómo se resuelve cada uno.
 
+A partir de aquí, este mismo README desarrolla con contexto y evidencia lo que la portada resume: el caso, la operación,
+la verificación y el alcance.
+
 ---
 
-## 1 · Qué es esta entrega y cuál es el proyecto propio
+## Desarrollo de la entrega
 
-Un **agente de adquisiciones** para Distribuidora Calbuco SpA que recibe un documento comercial (factura, orden de
-compra o reclamo), **extrae cuatro datos con un modelo** y consulta el **estado del proveedor en el ERP** y la
-**normativa interna en una base vectorial propia**. Con esos datos, **el flujo decide** si el documento se aprueba,
-queda pendiente de una persona o pasa a contingencia. La base de conocimiento no decide el estado: aporta la política
-vigente que respalda la decisión, su código y su distancia, que quedan registrados para la trazabilidad.
+### 1 · El proyecto propio y el caso B
 
-La regla que ordena el flujo completo: **el agente extrae; el flujo decide; la persona resuelve las excepciones.** El
-prompt no autoriza gastos ni calcula estados — eso vive en nodos, donde la comparación es siempre la misma y queda
-auditada en el panel de ejecución.
-
-### Cuál es el caso propio, y por qué se dice acá
+La regla que ordena el flujo: **el agente extrae; el flujo decide; la persona resuelve las excepciones.** El prompt no
+autoriza gastos ni calcula estados — eso vive en nodos, donde la comparación es siempre la misma y queda auditada en el
+panel de ejecución.
 
 **El proyecto propio es Calbuco.** Es la empresa del Módulo 2 del bootcamp, con su propio dominio (adquisiciones), sus
 propias políticas (`POL-01` a `POL-04`), su propio maestro de proveedores y su propio umbral medido.
@@ -109,7 +85,7 @@ cuatro compuertas y cinco destinos—; y la herramienta no recibe el código `P-
 **RUT que trae el papel**, porque el ERP del proyecto no busca por RUT. Esa traducción —RUT a código, con su propio
 subflujo y su propia tabla— es la pieza que existe sólo porque el caso es este.
 
-### El caso base y el caso B
+#### El caso base y el caso B
 
 La guía del proyecto propone **cuatro casos** sobre un mismo contexto y pide elegir uno y desarrollarlo en el Avance 1,
 el Avance 2 y el cierre. Este proyecto trabaja el **caso B**.
@@ -141,7 +117,7 @@ construye esa bisagra —clasificar y derivar— y deja el seguimiento del pendi
 
 ---
 
-## 2 · Qué hay en cada carpeta
+### 2 · Qué hay en cada carpeta
 
 **Contexto:** la estructura sigue las cuatro dimensiones de la rúbrica para que cada capacidad se pueda revisar y auditar
 por separado. **Impacto:** el evaluador o quien reutilice la entrega encuentra la evidencia de cada pieza en su carpeta,
@@ -188,13 +164,13 @@ aislada queda como antecedente verificable de la rama de confianza.
 
 ---
 
-## 3 · Cómo importar y ejecutar el workflow integrado
+### 3 · Cómo importar y ejecutar el workflow integrado
 
 **Contexto:** el JSON exportado no viaja con credenciales ni con el identificador del subflujo; esos puntos viven en la
 instancia donde se ejecuta. **Impacto:** seguir esta sección permite reproducir la entrega en otra instancia sin tocar el
 diseño del flujo.
 
-### Requisitos
+#### Requisitos
 
 Cada requisito cubre una dependencia real del flujo: si falta una, la ejecución se detiene en el nodo que la usa.
 
@@ -222,7 +198,7 @@ es lo que muestran las seis corridas de la dimensión 2 y las siete del flujo in
 cliente no toca el diseño: se reemplaza la URL del nodo `consultar_proveedor` y el contrato de la herramienta sigue
 igual —código de proveedor entra, estado sale—.
 
-### Orden de ejecución
+#### Orden de ejecución
 
 El recorrido muestra dónde se decide cada cosa y qué nodo produce cada salida; la regla queda en las compuertas, no en
 el criterio del modelo.
@@ -257,7 +233,7 @@ Todas las salidas terminan en el mismo nodo:
 alcanza?) y el otro es organizacional (¿quién tiene la autoridad?). Están desarrollados en
 [`4_derivacion-humano/Carlos_Maldonado_LimitesAgente.md`](4_derivacion-humano/Carlos_Maldonado_LimitesAgente.md).
 
-### Trazabilidad de la decisión
+#### Trazabilidad de la decisión
 
 La base de conocimiento no decide el estado del documento. En el flujo integrado cumple dos funciones: **detectar
 cobertura** (si la distancia supera `0,35`, el caso no tiene normativa cercana y se deriva a Adquisiciones) y **dejar la
@@ -277,13 +253,13 @@ casos ya corridos, con sus capturas, están en `4_derivacion-humano/Pruebas/` (v
 
 ---
 
-## 4 · Qué está verificado y qué queda pendiente
+### 4 · Qué está verificado y qué queda pendiente
 
 **Contexto:** una entrega técnica separa lo que se ejecutó y quedó evidenciado de lo que se diseñó para una etapa
 posterior. **Impacto:** el lector puede distinguir qué afirmaciones están respaldadas por una corrida real y qué falta
 para el Avance Final, sin tener que confiar en la descripción.
 
-### Las siete salidas del integrado, ejecutadas
+#### Las siete salidas del integrado, ejecutadas
 
 Las siete salidas cubren todas las combinaciones posibles de las compuertas; si faltara una, quedaría un camino del
 proceso sin probar.
@@ -304,7 +280,7 @@ menciona tipo, monto y estado, que es lo que cubren las cuatro políticas) y **e
 código de la política**: el motivo describe la regla y `politica_citada` registra la norma. Las dos cosas están explicadas
 en [`4_derivacion-humano/Carlos_Maldonado_RegistroIntegrado.md`](4_derivacion-humano/Carlos_Maldonado_RegistroIntegrado.md).
 
-### Verificado, con evidencia
+#### Verificado, con evidencia
 
 Cada fila enlaza una afirmación con la ejecución o el archivo que la respalda; la evidencia permite repetir la
 verificación sin depender de la descripción.
@@ -324,17 +300,16 @@ verificación sin depender de la descripción.
 | El flujo de la prueba de prompts está exportado | `1_registro-iteraciones/Pruebas/Workflow_Prueba_Prompt.json`: el workflow `Prueba Prompt`, cuatro nodos en línea, sin ramas y sin claves |
 | El resumen de ejecuciones con hora, duración y estado está en la entrega | `1_registro-iteraciones/Pruebas/Respuestas/Resumen Ejecuciones.png` |
 
-### Pendiente, declarado
+#### Pendiente, declarado
 
-Lo que sigue no es una falla del Avance 2: es trabajo que depende de piezas que se construyen en el Avance Final
-(correo, base, segundo agente) o que queda fuera del caso.
+Lo que sigue completa el alcance declarado en la portada: trabajo que depende de piezas del Avance Final o que queda
+fuera del caso.
 
 | Qué | Estado |
 |---|---|
 | La **escritura** del documento en la base | el nodo `Registro` arma la fila y la deja en la ejecución; el `INSERT` es del Avance Final |
 | El **envío** del aviso por correo | el flujo redacta el mensaje; el envío, con las direcciones reales de cada rol, es del Avance Final |
 | La **lectura** de la respuesta de Jefatura de Finanzas | el circuito del caso B se cierra a mano; la interpreta el **segundo agente de IA**, el que queda pendiente para el Avance Final |
-| El **segundo agente de IA** | ver abajo: es la pieza que este avance deja preparada, no ejecutada |
 | La **entrada** del documento por correo o desde Drive | hoy el documento se inyecta de forma manual en el nodo `Documento`, en texto plano; la conexión con correo o Drive es del Avance Final |
 | El **pago** y la **atención del reclamo** | fuera del caso: se entregan a otra área |
 
@@ -342,10 +317,9 @@ Lo que sigue no es una falla del Avance 2: es trabajo que depende de piezas que 
 entender su valor, su función y su interacción con el resto del flujo —extracción, herramientas, base de conocimiento y
 derivación—. Por eso no se agregaron triggers ni webhooks de correo, envío de correos ni otros conectores: el documento
 entra de forma manual en el nodo `Documento` y en texto plano, y se trabajó con casos fijos y reproducibles. Todo lo
-necesario para el cierre —entrada por correo o Drive, avisos reales por correo, escritura en la base y segundo
-agente— se incorpora en el Avance Final; no se complejizó el flujo antes de tiempo.
+necesario para el cierre se incorpora en el Avance Final; no se complejizó el flujo antes de tiempo.
 
-### El segundo agente: la pieza que se deja lista, no construida
+#### El segundo agente: la pieza que se deja lista, no construida
 
 El Avance 2 entrega **un** agente: el que lee el documento, verifica el emisor, busca la normativa y lo entrega con
 estado, destino y motivo. El proceso del caso B necesita **un segundo agente**, distinto y posterior: el que interpreta
@@ -375,7 +349,7 @@ corrección. La rúbrica pide «instrucciones y pendientes», y esta tabla es es
 
 ---
 
-## 5 · Cómo probar los workflows
+### 5 · Cómo probar los workflows
 
 **Contexto:** esta sección es el runbook para repetir la entrega en otra instancia o verificarla antes de evaluar.
 **Impacto:** sin estos pasos el flujo no arranca aunque el JSON sea correcto, porque credenciales, clave del ERP,
@@ -389,7 +363,7 @@ Tres workflows, cada uno con su función. Los tres se importan igual, desde el e
 | Consulta aislada | `3_base-conocimiento/Carlos_Maldonado_AgenteConocimiento.json` | la que se usó para medir el umbral |
 | **Integrado** | `Carlos_Maldonado_AgenteAvance2.json` | el flujo completo: agente, herramientas, conocimiento y derivación |
 
-### 5.1 Importar y asignar credenciales
+#### 5.1 Importar y asignar credenciales
 
 Cada workflow usa credenciales por nombre; asignarlas bien es lo que permite ejecutar sin exponer claves en los
 archivos.
@@ -408,7 +382,7 @@ La herramienta que consulta el ERP no lleva credencial: lee la clave de la varia
 Después de importar el integrado, **volver a seleccionar el subflujo** en la herramienta `buscar_proveedor`: el archivo
 guarda un identificador interno que no sobrevive a la importación.
 
-### 5.2 Si algo no arranca, es una de estas seis cosas
+#### 5.2 Si algo no arranca, es una de estas seis cosas
 
 El JSON importa en cualquier instancia de n8n. Lo que **no** viaja dentro del archivo son las credenciales, la clave del
 ERP, el identificador del subflujo y los datos del esquema: son del entorno, y cada uno se resuelve así.
@@ -429,7 +403,7 @@ laboratorio, ejecutarlo alcanza para que el padrón quede exactamente como en es
 Y si el ERP no responde, el flujo **no se cae ni inventa**: la herramienta devuelve `ERROR` y el documento se deriva con
 `no_verificado`, que es la rama que se probó en el caso 06 de la dimensión 2.
 
-### 5.3 Levantar el entorno
+#### 5.3 Levantar el entorno
 
 El flujo necesita los servicios locales arriba: n8n, Postgres operativo, pgvector y el ERP simulado.
 
@@ -447,14 +421,14 @@ Esperar unos quince segundos hasta que los servicios respondan. Las direcciones:
 | Adminer, para mirar las tablas | http://localhost:5693 |
 | ERP simulado (`api-lab`) | http://localhost:5691 |
 
-### 5.4 Cargar la base
+#### 5.4 Cargar la base
 
 La base vectorial es un insumo de solo lectura para el integrado; se carga una vez y el flujo solo consulta.
 
 Ejecutar el workflow **de carga** una vez —o cada vez que cambie el corpus— y comprobar en Adminer que
 `conocimiento_calbuco` tiene **cuatro filas**. Volver a ejecutarlo no duplica: la clave es el título del documento.
 
-### 5.5 Correr una demostración del integrado
+#### 5.5 Correr una demostración del integrado
 
 Correr un caso completo permite verificar la cadena agente → herramientas → compuertas → registro.
 
@@ -463,7 +437,7 @@ Correr un caso completo permite verificar la cadena agente → herramientas → 
 3. Revisar tres cosas: la traza del agente —**dos herramientas, buscar y después consultar**—, la salida del agente —cinco claves— y el nodo `Registro`, con estado, destino y motivo.
 4. Comparar contra la evidencia guardada: `4_derivacion-humano/Pruebas/0N-<caso>/salida.json` tiene los mismos siete campos y `traza.json` dice qué herramienta devolvió qué.
 
-### 5.6 Cambiar el escenario
+#### 5.6 Cambiar el escenario
 
 Cambiar el escenario sirve para probar las ramas de excepción y confirmar que cada una termina en el destino correcto.
 
@@ -479,12 +453,11 @@ Cambiar el escenario sirve para probar las ramas de excepción y confirmar que c
 | Monto sobre el tope | un documento por más de $500.000 | `Pendiente` · `Jefatura de Finanzas` |
 | Normativa que no cubre la consulta | forzar la distancia por encima de 0,35 | `Contingencia` · `Adquisiciones` con la distancia |
 
-Los avisos por correo y la escritura en la base **no se ejecutan** en esta entrega: el flujo deja el mensaje y los campos
-en el registro, y el envío real es del Avance Final.
+Los avisos por correo y la escritura en la base quedan fuera de esta entrega; su alcance está en §4.
 
 ---
 
-## 6 · Alcance e integridad
+### 6 · Alcance e integridad
 
 **Contexto:** un alcance explícito protege la decisión y la seguridad del proceso. **Impacto:** deja claro qué no hace
 el flujo a propósito y por qué esas tareas quedan en manos de una persona u otro sistema.
