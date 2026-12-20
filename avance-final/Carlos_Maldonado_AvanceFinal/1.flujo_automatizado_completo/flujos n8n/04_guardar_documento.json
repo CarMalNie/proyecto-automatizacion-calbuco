@@ -1,0 +1,241 @@
+[
+  {
+    "updatedAt": "2026-12-18T20:27:48.652Z",
+    "createdAt": "2026-12-17T22:24:31.503Z",
+    "id": "EtBtaEYfb7Y1ca6p",
+    "name": "Guardar documento",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "INSERT INTO documentos (\n     documento, solicitud_id, mensaje_id, tipo_documento, identificador_emisor,\n     monto_total, fecha_documento, estado, destino_derivacion, motivo_derivacion,\n     estado_proveedor, documento_ref, remitente, recibido_en, derivado_a, derivado_en,\n     aviso_finanzas_en, ejecucion_id\n   ) VALUES (\n     $1, $1, $2, $3, $4,\n     $5, NULLIF($6, '')::date, $7, $8, $9,\n     CASE WHEN $10 IN ('vigente', 'suspendido') THEN $10 END,\n     $11, $12, now(), $8, now(),\n     CASE WHEN $7 = 'Pendiente' THEN now() END,\n     NULL\n   )\n   ON CONFLICT (mensaje_id) WHERE mensaje_id IS NOT NULL DO UPDATE SET\n     tipo_documento       = EXCLUDED.tipo_documento,\n     identificador_emisor = EXCLUDED.identificador_emisor,\n     monto_total          = EXCLUDED.monto_total,\n     fecha_documento      = EXCLUDED.fecha_documento,\n     estado               = EXCLUDED.estado,\n     destino_derivacion   = EXCLUDED.destino_derivacion,\n     motivo_derivacion    = EXCLUDED.motivo_derivacion,\n     estado_proveedor     = EXCLUDED.estado_proveedor,\n     documento_ref        = COALESCE(EXCLUDED.documento_ref, documentos.documento_ref),\n     remitente            = COALESCE(EXCLUDED.remitente, documentos.remitente),\n     derivado_a           = EXCLUDED.derivado_a,\n     derivado_en          = EXCLUDED.derivado_en\n   RETURNING id, solicitud_id,\n       (SELECT p.nombre FROM proveedores p\n         WHERE p.identificador_emisor = documentos.identificador_emisor LIMIT 1) AS nombre_proveedor;",
+          "options": {
+            "queryReplacement": "={{ [$json.solicitud_id ?? null, $json.mensaje_id ?? null, $json.tipo_documento ?? null,\n $json.identificador_emisor ?? null, $json.monto_total ?? null, $json.fecha ?? null, $json.estado_documento ??\n null, $json.destino_derivacion ?? null, $json.motivo_derivacion ?? null, $json.estado_proveedor ?? null,\n $json.documento_ref ?? null, $json.remitente ?? null] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.7,
+        "position": [
+          224,
+          0
+        ],
+        "id": "2cebd7e3-bb8f-445b-ab62-be197e30766f",
+        "name": "Upsert documento",
+        "credentials": {
+          "postgres": {
+            "id": "VKfdzIsaKJGJKdxd",
+            "name": "Calbuco Padrón"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          0
+        ],
+        "id": "9f4cbd8d-5bcb-4d48-9dca-3758edb4337d",
+        "name": "Guardar documento"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "hBjx3Sq03QWBN7mB",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/hBjx3Sq03QWBN7mB",
+            "cachedResultName": "Registrar log"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "solicitud_id": "={{ $('Upsert documento').first().json.solicitud_id }}",
+              "evento": "estado_decidido",
+              "detalle": "={{ $('Guardar documento').first().json.estado_documento + ($('Guardar documento').first().json.motivo_codigo\n ? ' - ' + $('Guardar documento').first().json.motivo_codigo : '') }}",
+              "ejecucion_id": "={{ $execution.id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "solicitud_id",
+                "displayName": "solicitud_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "evento",
+                "displayName": "evento",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "detalle",
+                "displayName": "detalle",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "ejecucion_id",
+                "displayName": "ejecucion_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.4,
+        "position": [
+          672,
+          0
+        ],
+        "id": "cacef7ae-5e8b-46e9-a5f0-1dbda698d91c",
+        "name": "Registrar estado"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": " UPDATE registro_logs\n   SET documento_id = $1\n   WHERE solicitud_id = $2 AND documento_id IS NULL;",
+          "options": {
+            "queryReplacement": "={{ [$('Upsert documento').first().json.id, $('Upsert documento').first().json.solicitud_id]\n }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.7,
+        "position": [
+          448,
+          0
+        ],
+        "id": "4e3ccc2b-635f-41f1-a83a-c47038143438",
+        "name": "Vincular logs",
+        "credentials": {
+          "postgres": {
+            "id": "VKfdzIsaKJGJKdxd",
+            "name": "Calbuco Padrón"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const entrada = $('Guardar documento').first().json;\n     const up = $('Upsert documento').first().json;\n     return [{ json: { ...entrada,\n       documento_id: up.id ?? null,\n       solicitud_id: up.solicitud_id ?? entrada.solicitud_id ?? null,\n       nombre_proveedor: up.nombre_proveedor ?? null,\n     } }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          896,
+          0
+        ],
+        "id": "12c16087-fb5f-4bbf-a13e-f23755aa46a8",
+        "name": "Devolver datos"
+      }
+    ],
+    "connections": {
+      "Guardar documento": {
+        "main": [
+          [
+            {
+              "node": "Upsert documento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Upsert documento": {
+        "main": [
+          [
+            {
+              "node": "Vincular logs",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Vincular logs": {
+        "main": [
+          [
+            {
+              "node": "Registrar estado",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Registrar estado": {
+        "main": [
+          [
+            {
+              "node": "Devolver datos",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "a618b7d6-30d3-4515-9604-4cf3cea1745c",
+    "activeVersionId": "a618b7d6-30d3-4515-9604-4cf3cea1745c",
+    "versionCounter": 39,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-17T22:24:31.503Z",
+        "createdAt": "2026-12-17T22:24:31.503Z",
+        "role": "workflow:owner",
+        "workflowId": "EtBtaEYfb7Y1ca6p",
+        "projectId": "ASCM4RIHzCPjPqsi",
+        "project": {
+          "updatedAt": "2026-11-18T18:35:40.441Z",
+          "createdAt": "2026-11-18T18:33:51.777Z",
+          "id": "ASCM4RIHzCPjPqsi",
+          "name": "Carlos Maldonado",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "88f487ff-881f-47bd-a8b6-45ab2944dfc1"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version a618b7d6",
+      "description": ""
+    }
+  }
+]

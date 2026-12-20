@@ -1,0 +1,559 @@
+[
+  {
+    "updatedAt": "2026-12-19T05:38:30.055Z",
+    "createdAt": "2026-12-17T05:52:22.401Z",
+    "id": "Pa0sCBMOEPgkYxp8",
+    "name": "Notificar",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "plantilla"
+              },
+              {
+                "name": "destinatario"
+              },
+              {
+                "name": "solicitud_id"
+              },
+              {
+                "name": "tipo_documento"
+              },
+              {
+                "name": "monto_total",
+                "type": "number"
+              },
+              {
+                "name": "motivo_texto"
+              },
+              {
+                "name": "documento_ref"
+              },
+              {
+                "name": "nombre_proveedor"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          256
+        ],
+        "id": "d009f4ef-abd8-42c3-8932-04db21ffefba",
+        "name": "Trigger Notificar"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n        const d = item.json;\n        const monto = new Intl.NumberFormat('es-CL').format(Number(d.monto_total));\n        const enlace = d.documento_ref ? `https://drive.google.com/file/d/${d.documento_ref}/view`: null;\n        const mt = String(d.motivo_texto || '').trim();\n        const esReenvio = mt.startsWith('[REINTENTO');\n        const num = (mt.match(/^\\[REINTENTO (\\d+)\\]/) || [])[1] || '';\n\n        return { json: { to: d.destinatario, subject: `${esReenvio ? '[REINTENTO ' + num + '] ' : ''}[Aviso Finanzas] ${d.solicitud_id} - monto total superior a $500.000 CLP`, body: `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6;color: #222222;\">\n        ${esReenvio ? '<p><strong>Este correo se reenvía porque la respuesta recibida no pudo verificarse o no contenía una decisión clara.</strong></p>' : ''}\n        <p>Estimado Personal de Finanzas,</p>\n        <p>El documento <strong>${d.tipo_documento} ${d.solicitud_id}</strong> presenta un monto total de<strong>$${monto}</strong> (mayor a $500.000 CLP).</p>\n        <p>Favor revisar el caso y responder a la brevedad para procesar este documento.</p>\n        ${enlace ? `<p>Documento: <a href=\"${enlace}\">${enlace}</a></p>` : ''}\n        <p>Saludos,<br>Distribuidora Calbuco SpA</p>\n</div>`,\ndocumento_ref: d.documento_ref\n        } };\n});"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          -128
+        ],
+        "id": "d7072a58-6be6-43e9-bc97-7ed31acb1fa1",
+        "name": "Armar aviso_finanzas"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $('Armar aviso_finanzas').first().json.to }}",
+          "subject": "={{ $('Armar aviso_finanzas').first().json.subject }}",
+          "message": "={{ $('Armar aviso_finanzas').first().json.body }}",
+          "options": {
+            "appendAttribution": false,
+            "attachmentsUi": {
+              "attachmentsBinary": [
+                {
+                  "property": "archivo"
+                }
+              ]
+            },
+            "senderName": "Distribuidora Calbuco SpA"
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          -128
+        ],
+        "id": "f557ba67-6033-432f-8f5e-eca88caba461",
+        "name": "Enviar aviso_finanzas",
+        "webhookId": "142cf42e-d942-432b-b699-cdf143d5467c",
+        "retryOnFail": true,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "Vk9BQJoLiOGnsFuL",
+            "name": "Gmail OAuth2 API (Analista)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "download",
+          "fileId": {
+            "__rl": true,
+            "value": "={{ $json.documento_ref }}",
+            "mode": "id"
+          },
+          "options": {
+            "binaryPropertyName": "archivo"
+          }
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          672,
+          -128
+        ],
+        "id": "998cf23e-8196-4ed4-b335-6ed2f589332b",
+        "name": "Descargar documento",
+        "retryOnFail": true,
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "PCXYSjWX1uQWuGj7",
+            "name": "Google Drive OAuth2 API (Analista)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "4b09e006-b929-4a27-beed-abcd33b0e498",
+                "leftValue": "={{ $json.plantilla }}",
+                "rightValue": "aviso_finanzas",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          224,
+          256
+        ],
+        "id": "49441271-f025-4565-ab5d-34e5921d3161",
+        "name": "¿Es aviso_finanzas?"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "53a33c3a-ff95-45b4-b16d-f5b6b069b8fb",
+                "leftValue": "={{ $json.plantilla }}",
+                "rightValue": "acuse_aprobado",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          448,
+          352
+        ],
+        "id": "f1a919a1-f4f7-4cd0-ae9e-4414208589de",
+        "name": "¿Es acuse_aprobado?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n     const d = item.json;\n\n     return { json: {\n       to: d.destinatario,\n       subject: `[Documento Aprobado] ${d.solicitud_id} - documento procesado correctamente`,\n       body: `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6;\n color: #222222;\">\n     <p>Estimado equipo de ${d.nombre_proveedor || 'proveedor'},</p>\n     <p>Su documento <strong>${d.tipo_documento} ${d.solicitud_id}</strong> fue aprobado correctamente y\n está siendo procesado. Prontamente recibirá la respectiva actualización.</p>\n     <p>Saludos,<br>Distribuidora Calbuco SpA</p>\n   </div>`\n     } };\n   });"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          672,
+          64
+        ],
+        "id": "130bd54f-945c-4c33-a958-68f43371b3df",
+        "name": "Armar acuse_aprobado"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.to }}",
+          "subject": "={{  $json.subject }}",
+          "message": "={{ $json.body }}",
+          "options": {
+            "appendAttribution": false,
+            "senderName": "Distribuidora Calbuco SpA"
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          896,
+          64
+        ],
+        "id": "8665d4ed-bd32-4db3-8b40-64bcfc41f4cb",
+        "name": "Enviar acuse_aprobado",
+        "webhookId": "38d530f8-e1e7-4f81-bbb1-e274f508ccfa",
+        "retryOnFail": true,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "Vk9BQJoLiOGnsFuL",
+            "name": "Gmail OAuth2 API (Analista)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "b2472bb1-3a98-4488-a796-c79c4cc199d3",
+                "leftValue": "={{ $json.plantilla }}",
+                "rightValue": "acuse_rechazado",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          672,
+          448
+        ],
+        "id": "761d1381-d1d0-4f20-b420-f2228b8533b1",
+        "name": "¿Es acuse_rechazado?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n     const d = item.json;\n     const motivo = d.motivo_texto || 'no cumple con los requisitos del proceso';\n\n     return { json: {\n       to: d.destinatario,\n       subject: `[Documento Rechazado] ${d.solicitud_id} - no cumple con los requisitos`,\n       body: `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6;\n color: #222222;\">\n     <p>Estimado equipo de ${d.nombre_proveedor || 'proveedor'},</p>\n     <p>Su documento <strong>${d.tipo_documento} ${d.solicitud_id}</strong> fue rechazado.</p>\n     <p>Motivo: ${motivo}</p>\n     <p>Para mayor información, contáctese con la Jefatura de Finanzas.</p>\n     <p>Saludos,<br>Distribuidora Calbuco SpA</p>\n   </div>`\n     } };\n   });"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          896,
+          256
+        ],
+        "id": "525ea3f1-b65b-414c-939c-64120cb464cc",
+        "name": "Armar acuse_rechazado"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.to }}",
+          "subject": "={{  $json.subject }}",
+          "message": "={{ $json.body }}",
+          "options": {
+            "appendAttribution": false,
+            "senderName": "Distribuidora Calbuco SpA"
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          1120,
+          256
+        ],
+        "id": "37fa35bd-00a0-4d53-84b0-f412ad0943c2",
+        "name": "Enviar acuse_rechazado",
+        "webhookId": "1e1ef247-94a8-4160-9af4-5b687f507e82",
+        "retryOnFail": true,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "Vk9BQJoLiOGnsFuL",
+            "name": "Gmail OAuth2 API (Analista)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "4e3c5630-977d-48c5-b86d-ad51e4fe6bd4",
+                "leftValue": "={{ $json.plantilla }}",
+                "rightValue": "solicitud_reenvio",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          896,
+          544
+        ],
+        "id": "92bdf8fb-ba97-469f-867d-b032db14bd2e",
+        "name": "¿Es solicitud_reenvio?"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map(item => {\n     const d = item.json;\n\n     return { json: {\n       to: d.destinatario,\n       subject: `[Solicitud Reenvio] ${d.solicitud_id} - falta un dato o es ilegible`,\n       body: `<div style=\"font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6;\n color: #222222;\">\n     <p>Estimado equipo de ${d.nombre_proveedor || 'proveedor'},</p>\n     <p>Su documento <strong>${d.tipo_documento} ${d.solicitud_id}</strong> no pudo ser procesado porque\n falta un dato o es ilegible.</p>\n     <p>Favor reenviar el documento completo respondiendo a este correo.</p>\n     <p>Saludos,<br>Distribuidora Calbuco SpA</p>\n   </div>`\n     } };\n   });"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1120,
+          448
+        ],
+        "id": "8e71ecb2-92c1-4b0c-9eeb-bd4560d0844b",
+        "name": "Armar solicitud_reenvio"
+      },
+      {
+        "parameters": {
+          "sendTo": "={{ $json.to }}",
+          "subject": "={{  $json.subject }}",
+          "message": "={{ $json.body }}",
+          "options": {
+            "appendAttribution": false,
+            "senderName": "Distribuidora Calbuco SpA"
+          }
+        },
+        "type": "n8n-nodes-base.gmail",
+        "typeVersion": 2.2,
+        "position": [
+          1344,
+          448
+        ],
+        "id": "2e3cfbe0-5568-4580-91bb-2f87f92b5487",
+        "name": "Enviar solicitud_reenvio",
+        "webhookId": "164b83cf-8b8a-419b-854f-3abcf81c5b6c",
+        "retryOnFail": true,
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "Vk9BQJoLiOGnsFuL",
+            "name": "Gmail OAuth2 API (Analista)"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Trigger Notificar": {
+        "main": [
+          [
+            {
+              "node": "¿Es aviso_finanzas?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Armar aviso_finanzas": {
+        "main": [
+          [
+            {
+              "node": "Descargar documento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Descargar documento": {
+        "main": [
+          [
+            {
+              "node": "Enviar aviso_finanzas",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Es aviso_finanzas?": {
+        "main": [
+          [
+            {
+              "node": "Armar aviso_finanzas",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "¿Es acuse_aprobado?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Es acuse_aprobado?": {
+        "main": [
+          [
+            {
+              "node": "Armar acuse_aprobado",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "¿Es acuse_rechazado?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Armar acuse_aprobado": {
+        "main": [
+          [
+            {
+              "node": "Enviar acuse_aprobado",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Es acuse_rechazado?": {
+        "main": [
+          [
+            {
+              "node": "Armar acuse_rechazado",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "¿Es solicitud_reenvio?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Armar acuse_rechazado": {
+        "main": [
+          [
+            {
+              "node": "Enviar acuse_rechazado",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Es solicitud_reenvio?": {
+        "main": [
+          [
+            {
+              "node": "Armar solicitud_reenvio",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Armar solicitud_reenvio": {
+        "main": [
+          [
+            {
+              "node": "Enviar solicitud_reenvio",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "2dfbb0f6-1ead-44c2-acbb-aef91c00ac8a",
+    "activeVersionId": "2dfbb0f6-1ead-44c2-acbb-aef91c00ac8a",
+    "versionCounter": 180,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-17T05:52:22.401Z",
+        "createdAt": "2026-12-17T05:52:22.401Z",
+        "role": "workflow:owner",
+        "workflowId": "Pa0sCBMOEPgkYxp8",
+        "projectId": "ASCM4RIHzCPjPqsi",
+        "project": {
+          "updatedAt": "2026-11-18T18:35:40.441Z",
+          "createdAt": "2026-11-18T18:33:51.777Z",
+          "id": "ASCM4RIHzCPjPqsi",
+          "name": "Carlos Maldonado",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "88f487ff-881f-47bd-a8b6-45ab2944dfc1"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version 2dfbb0f6",
+      "description": ""
+    }
+  }
+]

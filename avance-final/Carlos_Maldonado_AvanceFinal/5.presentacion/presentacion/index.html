@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Calbuco · Automatización de aprobaciones de proveedores — Avance Final</title>
+<meta name="description" content="Presentación del Avance Final del Proyecto Calbuco: automatización en n8n del seguimiento de aprobaciones de documentos de proveedores. Bootcamp IA · Skillnest · Beca Banco de Chile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" type="image/svg+xml" href="assets/img/calbuco-icon.svg">
+</head>
+<body>
+<a class="skip" href="#s1">Saltar a la presentación</a>
+
+<!-- Barra de progreso -->
+<div id="bar" class="progress" style="width:8.3%"></div>
+
+<!-- Decoración de fondo -->
+<div class="bg-deco" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+</div>
+
+<main class="stage" id="stage">
+
+  <!-- 1 · PORTADA -->
+  <section class="slide cover" id="s1" aria-label="Portada">
+    <div class="cover-top">
+      <div class="cover-logos">
+        <span class="cover-side">
+          <img src="assets/img/skillnest.png" alt="Skillnest — OTEC del Bootcamp" class="logo-skillnest">
+        </span>
+        <img src="assets/img/calbuco-logo.svg" alt="Calbuco — Distribuidora SpA" class="cover-logo">
+        <span class="cover-side">
+          <img src="assets/img/banco-de-chile.svg" alt="Banco de Chile — beca del Bootcamp" class="logo-bdc">
+        </span>
+      </div>
+    </div>
+
+    <div class="cover-mid">
+      <div class="cover-copy">
+        <p class="eyebrow">Proyecto Integrador</p>
+        <h1 class="cover-title">Automatización del Seguimiento<br>de Aprobaciones Pendientes <span class="nb">(Caso B)</span></h1>
+        <p class="cover-line">
+          Ayudamos al <b>Analista de Adquisiciones</b> de <b>Distribuidora Calbuco SpA</b> a dejar de perseguir a mano
+          cada factura/orden de compra pendiente: el flujo recibe el documento, lo lee con IA, decide por reglas y solo pide una
+          <b>decisión humana</b> cuando corresponde.
+        </p>
+      </div>
+    </div>
+
+    <div class="cover-bottom">
+      <p class="cover-by">Carlos Maldonado Nievas</p>
+      <p class="cover-date">21 de diciembre de 2026</p>
+    </div>
+  </section>
+
+  <!-- 2 · 01 PROBLEMA — AS-IS -->
+  <section class="slide" id="s2" aria-label="Problema: proceso actual (AS-IS)">
+    <header class="head">
+      <div>
+        <p class="eyebrow">01 · Problema</p>
+        <h2 class="title">El proceso actual (AS-IS)</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <div class="two-col">
+      <div class="col-cards">
+        <article class="card card-red">
+          <h3><span class="dot dot-red"></span> ¿A quién afecta?</h3>
+          <ul class="list">
+            <li><b>Analista de Adquisiciones</b>: hace el seguimiento en una planilla y persigue cada caso por correo.</li>
+            <li><b>Jefatura de Finanzas</b>: decide a mano sobre cada documento de más de $500.000.</li>
+            <li><b>Proveedores</b>: esperan días por saber si su documento fue aceptado o rechazado.</li>
+          </ul>
+        </article>
+        <article class="card card-red">
+          <h3><span class="dot dot-red"></span> ¿Dónde se demora?</h3>
+          <ul class="list">
+            <li><b>10 minutos activos</b> por cada pendiente y <b>5 minutos</b> de registro manual por documento.</li>
+            <li>De <b>280 documentos al día</b>, quedan <b>220 pendientes al mes</b> sin recordatorio.</li>
+            <li><b>2 días hábiles</b> de espera de la Jefatura de Finanzas; la vigencia del proveedor se consulta a mano en el maestro del ERP.</li>
+          </ul>
+        </article>
+        <p class="guide">
+          <span class="guide-tag">Observación</span>
+          <span class="guide-txt">El paso donde se acumulan las consultas es el <b>registro y seguimiento manual</b> del Analista, y la espera
+          de la <b>Jefatura de Finanzas</b>. Nadie mide cuántos días lleva cada caso.</span>
+        </p>
+      </div>
+
+      <figure class="diagram" data-zoom-src="assets/img/as-is.png"
+              data-zoom-title="Figura 1 · Proceso actual (AS-IS) — Calbuco">
+        <img src="assets/img/as-is.png" alt="Diagrama del proceso actual (AS-IS) de Calbuco con tareas atómicas y cuellos de botella">
+        <figcaption>
+          <span class="fig-tag">Figura 1 · AS-IS</span>
+          Clic o rueda del mouse para <b>ampliar y hacer zoom</b>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · 01 PROBLEMA — TO-BE -->
+  <section class="slide" id="s3" aria-label="Problema: proceso propuesto (TO-BE)">
+    <header class="head">
+      <div>
+        <p class="eyebrow">01 · Problema</p>
+        <h2 class="title">El proceso propuesto (TO-BE)</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <div class="two-col">
+      <div class="col-cards">
+        <article class="card card-teal">
+          <h3><span class="dot dot-teal"></span> ¿Qué cambia?</h3>
+          <ul class="list">
+            <li>El flujo entra por el <b>buzón del Analista</b> (Gmail Trigger) y guarda el adjunto en Google Drive.</li>
+            <li>Un <b>Agente Extractor</b> lee el documento y tres compuertas deterministas deciden: datos completos, <b>proveedor vigente</b> por API ERP y <b>monto ≤ $500.000</b>.</li>
+            <li>Todo queda en la base de datos con folio <b>DOC-xxxx</b> y el proveedor recibe su acuse cuando el documento se resuelve.</li>
+          </ul>
+        </article>
+        <article class="card card-teal">
+          <h3><span class="dot dot-teal"></span> ¿Quién interviene?</h3>
+          <ul class="list">
+            <li><b>Jefatura de Finanzas</b>: solo cuando el monto supera $500.000; responde en el hilo desde su correo de la nómina y firma con código <b>JEF-###</b>.</li>
+            <li><b>Analista de Adquisiciones</b>: solo cuando el flujo le envía un <b>ticket</b> por una excepción que necesita una persona.</li>
+          </ul>
+        </article>
+        <div class="legend">
+          <span class="guide-tag">Observación</span>
+          <span class="lg lg-normal" aria-hidden="true"><i></i></span>
+          <span>Mejoras con respecto al Diagrama AS-IS.</span>
+        </div>
+      </div>
+
+      <figure class="diagram" data-zoom-src="assets/img/to-be.png"
+              data-zoom-title="Figura 2 · Proceso propuesto (TO-BE) — Calbuco">
+        <img src="assets/img/to-be.png" alt="Diagrama del proceso propuesto (TO-BE) de Calbuco con ruta normal, excepciones y responsables">
+        <figcaption>
+          <span class="fig-tag">Figura 2 · TO-BE</span>
+          Clic o rueda del mouse para <b>ampliar y hacer zoom</b>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4 · 02 ARQUITECTURA -->
+  <section class="slide" id="s4" aria-label="Arquitectura de la solución desplegada">
+    <header class="head">
+      <div>
+        <p class="eyebrow">02 · Arquitectura</p>
+        <h2 class="title">Cómo funciona la solución desplegada</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <div class="two-col two-col-wide">
+      <div class="col-cards">
+        <article class="card card-teal">
+          <h3 class="h3-lg">Inicio y recorrido</h3>
+          <ul class="list">
+            <li><b>Inicio:</b> Un documento adjunto llega por email a la bandeja del área de Adquisiciones: el <b>Gmail Trigger</b> inicia el proceso orquestado por n8n y el adjunto se guarda en Google Drive.</li>
+            <li><b>Procesamiento general:</b> El <b>Agente Extractor</b> obtiene Tipo de Documento, Monto Total, Identificador Emisor (RUT) y Fecha. Si falta algún dato, el documento es ilegible o el proveedor no está vigente en la API ERP, queda en <b>Contingencia</b>. Si el Monto Total supera $500.000 CLP queda <b>Pendiente</b>; en caso contrario (el borde exacto se aprueba), <b>Aprobado</b>.</li>
+            <li><b>Procesamiento Caso B:</b> Si el documento queda <b>Pendiente</b>, se envía por email a la <b>Jefatura de Finanzas</b>, que responde en el hilo con su decisión; el <b>Agente Finanzas</b> valida la respuesta (identidad del remitente en la nómina y coherencia con las políticas de Calbuco vía RAG).</li>
+          </ul>
+        </article>
+        <article class="card card-teal">
+          <h3 class="h3-lg">Resultado y registro</h3>
+          <ul class="list">
+            <li>Cada estado, log y error queda registrado en PostgreSQL (<code>calbuco</code>), y la normativa en <code>pgvector</code>; según el estado se notifica por email al Proveedor (acuse), a la Jefatura de Finanzas (aviso) o al Analista de Adquisiciones (ticket).</li>
+          </ul>
+        </article>
+
+      </div>
+
+      <figure class="diagram diagram-tall" data-zoom-src="assets/img/arquitectura.png"
+              data-zoom-title="Figura 3 · Arquitectura lógica — Calbuco">
+        <img src="assets/img/arquitectura.png" alt="Diagrama de la arquitectura lógica: n8n, Gemini, PostgreSQL, pgvector, Gmail, Drive y API del ERP">
+        <figcaption>
+          <span class="fig-tag">Figura 3 · Arquitectura lógica</span>
+          Clic para <b>ampliar y hacer zoom</b>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 · 03 RETORNO DE LA INVERSIÓN -->
+  <section class="slide" id="s5" aria-label="Retorno de la inversión">
+    <header class="head">
+      <div>
+        <p class="eyebrow">03 · Retorno de la inversión</p>
+        <h2 class="title">¿Cuándo se recupera la inversión?</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <div class="roi-grid">
+      <div class="stat stat-main">
+        <span class="stat-cap">ROI a 12 meses</span>
+        <span class="stat-val">105 %</span>
+      </div>
+      <div class="stat">
+        <span class="stat-cap">Recuperación</span>
+        <span class="stat-val">5,8 <small>meses</small></span>
+      </div>
+      <div class="stat">
+        <span class="stat-cap">Inversión inicial</span>
+        <span class="stat-val">$1.050.000</span>
+        <span class="stat-sub">+ $55.000 de operación al mes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-cap">Beneficio mensual neto</span>
+        <span class="stat-val">$179.667</span>
+        <span class="stat-sub">29,3 h liberadas × $8.000 − $55.000</span>
+      </div>
+    </div>
+
+    <div class="roi-bottom">
+      <div class="card card-teal calc">
+        <h3><span class="dot dot-teal"></span> Cálculo y supuestos</h3>
+        <p class="formula">ROI = (179.667 × 12 − 1.050.000) ÷ 1.050.000 × 100 = <b>105 %</b></p>
+        <ul class="list list-tight">
+          <li><b>220 pendientes al mes</b> · de 10 a 2 minutos activos por caso · 20 % (44 casos) sigue necesitando un analista.</li>
+          <li>La espera de <b>2 días hábiles</b> de la Jefatura no se cuenta: no es tiempo que el flujo pueda ahorrar.</li>
+          <li><b>Escenario conservador</b>: si el trabajo futuro sube a 3 min por caso, el ROI baja a <b>72 %</b> y la recuperación sube a <b>7,0 meses</b>.</li>
+        </ul>
+      </div>
+
+      <div class="card card-teal chart">
+        <h3><span class="dot dot-teal"></span> Horas activas al mes</h3>
+        <div class="bar-row">
+          <span class="bar-cap">Hoy, sin el flujo</span>
+          <span class="bar"><i style="--v:100%"></i></span>
+          <b>36,7 h</b>
+        </div>
+        <div class="bar-row">
+          <span class="bar-cap">Con el flujo</span>
+          <span class="bar"><i style="--v:20%"></i></span>
+          <b>7,3 h</b>
+        </div>
+        <p class="chart-note">29,3 h liberadas al mes (220 casos × 8 min menos trabajo actual)</p>
+
+        <h3><span class="dot dot-teal"></span> Recuperación de la inversión</h3>
+        <div class="payback">
+          <span class="payback-bar"><i style="--v:48%"></i></span>
+          <span class="payback-cap">5,8 de 12 meses · $1.050.000 ÷ $179.667</span>
+        </div>
+        <p class="chart-note">Escenario conservador: 7,0 meses</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · 04 DEMOSTRACIÓN EN VIVO -->
+  <section class="slide" id="s6" aria-label="Demostración en vivo: recorrido de una solicitud real">
+    <header class="head">
+      <div>
+        <p class="eyebrow">04 · Demostración en vivo</p>
+        <h2 class="title">Recorrido de una solicitud real</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <p class="url-bar">
+      <span class="url-cap">URL activa</span>
+      <a class="url-slot" href="https://backless-extrude-evaluate.ngrok-free.dev" target="_blank" rel="noopener" aria-label="URL pública de la solución">https://backless-extrude-evaluate.ngrok-free.dev</a>
+    </p>
+
+    <div class="steps">
+      <article class="step">
+        <span class="step-n">01</span>
+        <h3>Entrada</h3>
+        <p>Un proveedor envía su factura al buzón del Analista. Caso del camino feliz (Caso B): <b>Factura 004590 · 612.400 · 20-12-2026 · 79.555.111-6</b>.</p>
+        <p class="step-data">De: buzón del proveedor
+Para: buzón del Analista
+Adjunto: Factura PDF</p>
+      </article>
+      <article class="step">
+        <span class="step-n">02</span>
+        <h3>Ejecución</h3>
+        <p>Adjunto a Drive → <b>Agente Extractor</b> → proveedor vigente → monto &gt; $500.000 → <b>Pendiente</b> · <code>monto_sobre_umbral</code>: aviso a la Jefatura de Finanzas; su respuesta se valida con el <b>Agente Finanzas</b> + <b>Buscar normativa</b> → <b>Aprobado · POL-06</b>.</p>
+        <p class="step-data">documento: DOC-0018 (id 25)
+tipo_documento: Factura
+monto_total: 612.400
+fecha_documento: 2026-12-20
+identificador_emisor: 79.555.111-6</p>
+      </article>
+      <article class="step">
+        <span class="step-n">03</span>
+        <h3>Resultado</h3>
+        <p>Estado <b>Aprobado · Area de Finanzas</b> con política citada <b>POL-06</b>; acuse <b>[Documento Aprobado] DOC-0018</b> al proveedor; logs <code>documento_recibido</code>, <code>consulta_proveedor</code>, <code>estado_decidido</code> y <code>respuesta_finanzas</code>.</p>
+        <p class="step-data">estado: Aprobado
+derivado_a: Area de Finanzas
+politica_citada: POL-06
+acuse: [Documento Aprobado] DOC-0018</p>
+      </article>
+    </div>
+
+    <div class="pipe" aria-label="Recorrido del flujo en el caso principal">
+      <span class="pipe-node">Gmail Trigger</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">Upload file · Drive</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">Agente Extractor</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-cond">¿Proveedor vigente?</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-cond">¿Monto &gt; $500.000?</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">Guardar documento · Pendiente</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">Notificar · aviso a Jefatura</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">Agente Finanzas · Buscar normativa</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">Aplicar dictamen · Aprobado</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">Notificar · acuse</span>
+    </div>
+  </section>
+
+  <!-- 7 · 04 DEMOSTRACIÓN EN VIVO — FALLA -->
+  <section class="slide" id="s7" aria-label="Demostración en vivo: qué sucede cuando el flujo falla">
+    <header class="head">
+      <div>
+        <p class="eyebrow">04 · Demostración en vivo</p>
+        <h2 class="title">¿Qué sucede cuando el flujo falla?</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <p class="url-bar">
+      <span class="url-cap">URL activa</span>
+      <a class="url-slot" href="https://backless-extrude-evaluate.ngrok-free.dev" target="_blank" rel="noopener" aria-label="URL pública de la solución">https://backless-extrude-evaluate.ngrok-free.dev</a>
+    </p>
+
+    <div class="three-col">
+      <article class="card card-red">
+        <h3><span class="dot dot-red"></span> Falla elegida</h3>
+        <p class="lead">Un correo de proveedor llega <b>sin documento adjunto</b>.</p>
+        <p class="small">Categoría <b>datos</b>, ya probada en el registro: prueba N° 5, <b>DOC-0006</b>.</p>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Ruta de recuperación</h3>
+        <ol class="flow">
+          <li><code>¿El correo trae adjunto?</code> → no</li>
+          <li>Rama <code>Sin documento</code></li>
+          <li><b>Contingencia · Adquisiciones · <code>sin_documento</code></b></li>
+          <li>Crear ticket → Enviar ticket al Analista</li>
+          <li>logs <code>estado_decidido</code> y <code>ticket_enviado</code></li>
+        </ol>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Evidencia del resultado</h3>
+        <p class="lead">El ticket al Analista y la fila de <code>registro_logs</code> muestran <b>el mismo folio</b>: <b>DOC-0006</b>.</p>
+        <p class="small">El documento no se aprueba a ciegas ni se pierde: queda en <b>Contingencia</b> esperando a una persona.</p>
+        <p class="small">Segunda falla probada (negocio): una respuesta de Finanzas sobre un documento ya Aprobado entra a <code>Fuera de estado</code> → <code>Stop and Error</code> → Error Workflow → log <code>error_flujo</code>.</p>
+      </article>
+    </div>
+
+    <div class="err-path" aria-label="Ruta de error de la falla de datos">
+      <span class="pipe-node pipe-bad">Correo sin adjunto</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-warn">¿El correo trae adjunto? · no</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-warn">Sin documento · Guardar documento</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">Contingencia · Adquisiciones</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">Crear ticket → Enviar ticket</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node pipe-ok">registro_logs · sin_documento</span>
+    </div>
+  </section>
+
+  <!-- 8 · 05 RETROSPECTIVA -->
+  <section class="slide" id="s8" aria-label="Retrospectiva">
+    <header class="head">
+      <div>
+        <p class="eyebrow">05 · Retrospectiva</p>
+        <h2 class="title">Lo que aprendimos al construir el proyecto</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <div class="three-col">
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Qué salió mejor de lo esperado</h3>
+        <p class="lead">El control de los correos repetidos y de quién puede responder.</p>
+        <p class="small">Si el mismo correo llega dos veces, no se crea un registro nuevo (prueba N° 4). Y si responde alguien que no está en la nómina de la Jefatura de Finanzas, el mensaje no llega al agente: se registra el intento y se pide la respuesta a quien corresponde.</p>
+      </article>
+      <article class="card card-red">
+        <h3><span class="dot dot-red"></span> Qué costó y por qué</h3>
+        <p class="lead">Que el <b>Agente Finanzas</b> aprobara una respuesta sin firma (DOC-0010), cuando la política exige nombre o código de identificación.</p>
+        <p class="small"><b>Causa:</b> el mensaje que recibía el agente incluía, como referencia, el nombre y el código de la responsable, y el modelo los tomó como si estuvieran escritos en la respuesta. Corregimos el prompt y el mensaje que se le envía, y respaldamos el cambio con pruebas: iterar y probar fue lo que hizo que la validación de las respuestas de la Jefatura funcionara como corresponde.</p>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Qué haríamos distinto</h3>
+        <p class="lead">Definir primero las reglas de validación y después lo que se le entrega al modelo.</p>
+        <p class="small">Separar desde el inicio qué parte del correo debe leer el agente, quién está autorizado a responder y qué se prueba con cada caso. Eso vale para todo el proyecto: las correcciones se hacen una vez y no caso por caso.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 9 · 06 PLAN DE MEJORAS -->
+  <section class="slide" id="s9" aria-label="Plan de mejoras">
+    <header class="head">
+      <div>
+        <p class="eyebrow">06 · Plan de mejoras</p>
+        <h2 class="title">Próximos pasos del proyecto</h2>
+      </div>
+      <div class="head-logos">
+        <span class="logo-pill"><img src="assets/img/skillnest.png" alt="Skillnest" class="ml-skill"></span>
+        <span class="logo-pill"><img src="assets/img/banco-de-chile.svg" alt="Banco de Chile" class="ml-bdc"></span>
+        <img src="assets/img/calbuco-icon.svg" alt="Calbuco" class="ml-cal">
+      </div>
+    </header>
+
+    <p class="closing-line">
+      <b>16 de 16</b> componentes mínimos cerrados. Cada mejora nace de un límite
+      real del registro de pruebas.
+    </p>
+
+    <div class="three-col cols-2">
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Primera prioridad</h3>
+        <p class="lead">Aplicar lo aprendido en el <b>Caso B</b> y extender el flujo a los casos <b>A, C y D</b>.</p>
+        <p class="small"><b>Causa:</b> los cuatro casos comparten el mismo tronco (recepción, extracción y derivación) y el caso B ya quedó resuelto.</p>
+        <p class="small"><b>Acción:</b> reutilizar la validación de identidad, las reglas por política y los tickets para cubrir los otros tres casos y dejar un flujo integral.</p>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Segunda prioridad</h3>
+        <p class="lead">Respuesta de Finanzas <b>sin folio ni hilo coincidente</b>.</p>
+        <p class="small"><b>Causa:</b> hoy termina en <code>Fuera de estado</code> (Stop and Error); el Analista ve un error en vez de un ticket.</p>
+        <p class="small"><b>Acción:</b> exigir el folio en el asunto o rutear a <code>respuesta_sin_documento</code>.</p>
+      </article>
+    </div>
+
+    <div class="roadmap" aria-label="Línea de tiempo de las mejoras">
+      <div class="rm-item rm-now">
+        <span class="rm-dot"></span>
+        <b>Hoy</b>
+        <span>16/16 componentes · 8 pruebas vigentes al 20-12-2026</span>
+      </div>
+      <div class="rm-item">
+        <span class="rm-dot"></span>
+        <b>Primer trimestre</b>
+        <span>Casos A, C y D + respuesta de Finanzas sin folio controlada</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · CIERRE -->
+  <section class="slide closing" id="s10" aria-label="Cierre del proyecto">
+    <div class="closing-top">
+      <p class="eyebrow">Cierre del proyecto</p>
+      <h2 class="closing-title">Preguntas</h2>
+      <p class="closing-big">
+        El Analista pasa de <b>10 a 2 minutos activos</b> por pendiente: <b>29,3 horas</b> liberadas al mes,
+        <b>$179.667</b> de ahorro neto y la Jefatura de Finanzas interviene solo cuando el monto supera los
+        <b>$500.000</b>.
+      </p>
+    </div>
+
+    <div class="close-stats">
+      <div class="cs"><b>105 %</b><span>ROI a 12 meses</span></div>
+      <div class="cs"><b>5,8</b><span>meses de recuperación</span></div>
+      <div class="cs"><b>29,3 h</b><span>liberadas al mes</span></div>
+      <div class="cs"><b>16/16</b><span>componentes cerrados</span></div>
+    </div>
+
+    <div class="three-col links">
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Solución y repositorio</h3>
+        <ul class="list list-tight">
+          <li><a href="https://github.com/CarMalNie/proyecto-automatizacion-calbuco" target="_blank" rel="noopener">github.com/CarMalNie/proyecto-automatizacion-calbuco</a></li>
+          <li><a href="https://github.com/CarMalNie/proyecto-automatizacion-calbuco/tree/main/avance-1/Carlos_Maldonado_Avance1" target="_blank" rel="noopener">Avance 1</a> · <a href="https://github.com/CarMalNie/proyecto-automatizacion-calbuco/tree/main/avance-2/Carlos_Maldonado_Avance2" target="_blank" rel="noopener">Avance 2</a></li>
+          <li>Workflows JSON · <code>compose.yaml</code> · <code>schema.sql</code> · README con el diagrama</li>
+        </ul>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Pruebas y documentación</h3>
+        <ul class="list list-tight">
+          <li><a href="../../3.pruebas_ejecucion_flujo/Pruebas_Ejecucion_Flujo.md">Registro de pruebas</a> (8 casos, vigentes 20-12-2026)</li>
+          <li><a href="../../2.documentacion_tecnica/Documentacion_Tecnica_Calbuco.md">Documento técnico</a> (7 apartados, 17 tablas, 4 figuras)</li>
+          <li><a href="../../6.anexo/Anexo.md">Anexo</a>: 40 pruebas del RAG e iteración del prompt</li>
+        </ul>
+      </article>
+      <article class="card card-teal">
+        <h3><span class="dot dot-teal"></span> Presentación y seguimiento</h3>
+        <ul class="list list-tight">
+          <li>Esta presentación (HTML/CSS/JS en el repositorio)</li>
+          <li><a href="../../4.backlog_16_componentes/Backlog_16_Componentes.md">Backlog de los 16 componentes</a></li>
+          <li>Video de la demo en la carpeta de Drive del entregable</li>
+        </ul>
+      </article>
+    </div>
+
+    <p class="thanks">Gracias por su atención</p>
+  </section>
+</main>
+
+<!-- Visor con zoom para los diagramas -->
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-label="Visor de diagrama con zoom">
+  <div class="viewer-bar">
+    <span id="viewer-title" class="viewer-title"></span>
+    <div class="viewer-tools">
+      <button type="button" class="vbtn" data-act="zoom-out" title="Alejar (−)">−</button>
+      <span id="zoom-level" class="zoom-level">100 %</span>
+      <button type="button" class="vbtn" data-act="zoom-in" title="Acercar (+)">+</button>
+      <button type="button" class="vbtn" data-act="fit" title="Ajustar a pantalla (0)">Ajustar</button>
+      <button type="button" class="vbtn vbtn-close" data-act="close" title="Cerrar (Esc)">Cerrar ✕</button>
+    </div>
+  </div>
+  <div id="viewport" class="viewer-viewport">
+    <img id="viewer-img" src="" alt="">
+  </div>
+  <p class="viewer-hint">Rueda del mouse o doble clic para hacer zoom · arrastrá para mover · <b>+ − 0 Esc</b> con el teclado</p>
+</div>
+
+<!-- Pie fijo: navegación + contador -->
+<footer class="foot">
+  <span class="foot-nav">← → para navegar · <b>Z</b> amplía el diagrama · F11 pantalla completa</span>
+  <span class="foot-brand">Proyecto Integrador/Calbuco - Skillnest - Banco de Chile</span>
+  <span id="counter" class="foot-count">1/12</span>
+</footer>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

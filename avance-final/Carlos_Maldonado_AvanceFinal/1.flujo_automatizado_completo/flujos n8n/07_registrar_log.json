@@ -1,0 +1,117 @@
+[
+  {
+    "updatedAt": "2026-12-17T22:01:55.137Z",
+    "createdAt": "2026-12-17T21:40:35.241Z",
+    "id": "hBjx3Sq03QWBN7mB",
+    "name": "Registrar log",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": " INSERT INTO registro_logs (documento_id, solicitud_id, evento, detalle, ejecucion_id)\n   VALUES (\n     (SELECT id FROM documentos WHERE solicitud_id = $1 LIMIT 1),\n     $1, $2, $3, $4\n   );",
+          "options": {
+            "queryReplacement": "={{ [$json.solicitud_id, $json.evento, $json.detalle, $json.ejecucion_id] }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.7,
+        "position": [
+          224,
+          0
+        ],
+        "id": "fb20e58c-4f75-4555-8812-d13c1f95f9a2",
+        "name": "Insertar evento",
+        "credentials": {
+          "postgres": {
+            "id": "VKfdzIsaKJGJKdxd",
+            "name": "Calbuco Padrón"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "solicitud_id"
+              },
+              {
+                "name": "evento"
+              },
+              {
+                "name": "detalle"
+              },
+              {
+                "name": "ejecucion_id"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          0
+        ],
+        "id": "b8c30c04-2a0b-4bb1-ab7f-1138519b9d1d",
+        "name": "Registrar log"
+      }
+    ],
+    "connections": {
+      "Registrar log": {
+        "main": [
+          [
+            {
+              "node": "Insertar evento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "346580d7-dd32-4365-8dda-b78e0fa13cc9",
+    "activeVersionId": "346580d7-dd32-4365-8dda-b78e0fa13cc9",
+    "versionCounter": 19,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-17T21:40:35.241Z",
+        "createdAt": "2026-12-17T21:40:35.241Z",
+        "role": "workflow:owner",
+        "workflowId": "hBjx3Sq03QWBN7mB",
+        "projectId": "ASCM4RIHzCPjPqsi",
+        "project": {
+          "updatedAt": "2026-11-18T18:35:40.441Z",
+          "createdAt": "2026-11-18T18:33:51.777Z",
+          "id": "ASCM4RIHzCPjPqsi",
+          "name": "Carlos Maldonado",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "88f487ff-881f-47bd-a8b6-45ab2944dfc1"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version 346580d7",
+      "description": ""
+    }
+  }
+]

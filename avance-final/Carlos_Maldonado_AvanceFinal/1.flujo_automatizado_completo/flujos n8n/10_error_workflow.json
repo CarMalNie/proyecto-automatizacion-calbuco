@@ -1,0 +1,169 @@
+[
+  {
+    "updatedAt": "2026-12-19T05:13:38.229Z",
+    "createdAt": "2026-12-19T04:22:38.094Z",
+    "id": "YLmbnBuY2IUHCZCL",
+    "name": "Calbuco - Error Workflow",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.errorTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "ab317bc6-4c08-4fff-9bb5-0a150a36ce63",
+        "name": "Error Trigger"
+      },
+      {
+        "parameters": {
+          "jsCode": "return $input.all().map((item) => {\n     const d = item.json || {};\n     const wf = (d.workflow && (d.workflow.name || d.workflow.id)) || 'desconocido';\n     const ex = d.execution || {};\n     const err = ex.error || {};\n     const msg = String(err.message || ex.lastNodeExecuted || d.message || 'sin detalle').slice(0, 400);\n     const docMatch = msg.match(/DOC-\\d{4}/);\n     const doc = docMatch ? docMatch[0] : '';\n     const reTrans = new RegExp('429|503|502|504|500|timeout|ETIMEDOUT|ECONN|socket|quota|rate', 'i');\n     const reDatos = new RegExp('invalid input|TypeError|Cannot read|Cannot convert|unexpected', 'i');\n     const reNum = new RegExp('expected a number', 'i');\n     const reNeg = new RegExp('Pendiente|Stop and Error|interpret', 'i');\n     let categoria = 'desconocida';\n     if (reTrans.test(msg)) categoria = 'transitoria';\n     else if (reDatos.test(msg) || reNum.test(msg)) categoria = 'datos';\n     else if (doc || reNeg.test(msg)) categoria = 'negocio';\n     return { json: {\n       solicitud_id: doc,\n       evento: 'error_flujo',\n       detalle: categoria + ' | ' + wf + ' | ' + msg,\n       ejecucion_id: String(ex.id ?? ''),\n     } };\n   });"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ],
+        "id": "36fc76ba-a564-4b9c-9b71-8a52f66e5869",
+        "name": "Clasificar error"
+      },
+      {
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "hBjx3Sq03QWBN7mB",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/hBjx3Sq03QWBN7mB",
+            "cachedResultName": "Registrar log"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "solicitud_id": "={{ $json.solicitud_id }}",
+              "evento": "={{ $json.evento }}",
+              "detalle": "={{ $json.detalle }}",
+              "ejecucion_id": "={{ $json.ejecucion_id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "solicitud_id",
+                "displayName": "solicitud_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "evento",
+                "displayName": "evento",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "detalle",
+                "displayName": "detalle",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "ejecucion_id",
+                "displayName": "ejecucion_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.4,
+        "position": [
+          448,
+          0
+        ],
+        "id": "2ce76e27-385a-4a20-b288-7fb9f906743a",
+        "name": "Registrar log"
+      }
+    ],
+    "connections": {
+      "Error Trigger": {
+        "main": [
+          [
+            {
+              "node": "Clasificar error",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Clasificar error": {
+        "main": [
+          [
+            {
+              "node": "Registrar log",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "49fef980-a76d-48e0-8da6-ff5761371548",
+    "activeVersionId": "49fef980-a76d-48e0-8da6-ff5761371548",
+    "versionCounter": 15,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-19T04:22:38.094Z",
+        "createdAt": "2026-12-19T04:22:38.094Z",
+        "role": "workflow:owner",
+        "workflowId": "YLmbnBuY2IUHCZCL",
+        "projectId": "ASCM4RIHzCPjPqsi",
+        "project": {
+          "updatedAt": "2026-11-18T18:35:40.441Z",
+          "createdAt": "2026-11-18T18:33:51.777Z",
+          "id": "ASCM4RIHzCPjPqsi",
+          "name": "Carlos Maldonado",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "88f487ff-881f-47bd-a8b6-45ab2944dfc1"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version 49fef980",
+      "description": ""
+    }
+  }
+]

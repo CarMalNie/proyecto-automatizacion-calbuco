@@ -1,0 +1,7 @@
+# Se usa junto al compose principal: docker compose -f compose.yaml -f compose.tunel.yaml up -d
+# URL_PUBLICA se escribe en .env (por ejemplo https://mi-nombre.ngrok-free.dev), sin comillas.
+services:
+  n8n:
+    environment:
+      - N8N_WEBHOOK_URL=${URL_PUBLICA:?Escribe URL_PUBLICA en el archivo .env}
+      - N8N_PROXY_HOPS=1

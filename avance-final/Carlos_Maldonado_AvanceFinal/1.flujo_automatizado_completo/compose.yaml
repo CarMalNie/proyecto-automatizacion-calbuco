@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=n8n
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=n8n
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n -d n8n"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: n8nio/n8n:2.44.6
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5690:5678"
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=n8n
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      - GENERIC_TIMEZONE=America/Santiago
+      - TZ=America/Santiago
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_EDITOR_BASE_URL=http://localhost:5690
+      - LAB_API_KEY=${LAB_API_KEY}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - MAIL_ANALISTA=${MAIL_ANALISTA}
+      - MAIL_FINANZAS=${MAIL_FINANZAS}
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  api-lab:
+    image: python:3.13-alpine
+    restart: unless-stopped
+    command: ["python", "/app/servidor.py"]
+    ports:
+      - "5691:8080"
+    environment:
+      - API_KEY=${LAB_API_KEY}
+    volumes:
+      - ./api-lab/servidor.py:/app/servidor.py:ro
+
+  # Cliente web de base de datos: herramienta de inspección, no es parte del flujo y no se publica
+  # por el túnel. Sirve para las dos bases: en el login se elige el servidor por su nombre de servicio.
+  #   pgvector  -> almacén de conocimiento (base `calbuco`)
+  #   postgres  -> base relacional (bases `n8n` y `calbuco`)
+  # Puerto host 5693 (5690 n8n, 5691 api-lab).
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "5693:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=pgvector
+
+volumes:
+  n8n_data:
+  postgres_data:

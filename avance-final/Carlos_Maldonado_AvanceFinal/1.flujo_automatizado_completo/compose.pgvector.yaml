@@ -1,0 +1,33 @@
+# Almacén vectorial — servicio `pgvector` (base `calbuco`).
+#
+# Puerto host 15432. Se usa SIEMPRE junto al compose base, desde esta misma carpeta:
+#   docker compose -f compose.yaml -f compose.pgvector.yaml up -d pgvector
+#   docker compose -f compose.yaml -f compose.pgvector.yaml down        # baja también este servicio
+#
+# Por qué una base aparte y no el `postgres` del laboratorio:
+#   1. `postgres:17.6-alpine` no trae la extensión `vector`; `pgvector/pgvector:pg17` sí.
+#   2. La base de la aplicación (n8n) y el almacén de conocimiento tienen ciclos de vida distintos.
+#
+# El host que se escribe en la credencial de n8n es `pgvector` (nombre del servicio en la red
+# de Docker), nunca `localhost` ni `15432`: ese puerto solo existe desde el host.
+
+services:
+  pgvector:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=n8n
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=calbuco
+    ports:
+      - "15432:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n -d calbuco"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgvector_data:

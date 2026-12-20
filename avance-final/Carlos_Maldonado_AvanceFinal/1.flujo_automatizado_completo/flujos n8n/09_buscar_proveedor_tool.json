@@ -1,0 +1,160 @@
+[
+  {
+    "updatedAt": "2026-12-13T22:29:19.507Z",
+    "createdAt": "2026-12-13T18:44:24.670Z",
+    "id": "reWt8HT3HWwd3ggJ",
+    "name": "Calbuco - Buscar Proveedor (subflujo tool)",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "SELECT (SELECT codigo FROM proveedores WHERE identificador_emisor = $1 LIMIT 1) AS codigo;",
+          "options": {
+            "queryReplacement": "={{ $json.rut }}"
+          }
+        },
+        "type": "n8n-nodes-base.postgres",
+        "typeVersion": 2.7,
+        "position": [
+          448,
+          0
+        ],
+        "id": "8e1deb37-5f93-4988-a378-50e7c21944c3",
+        "name": "Buscar Tabla Proveedores",
+        "retryOnFail": true,
+        "maxTries": 2,
+        "alwaysOutputData": true,
+        "credentials": {
+          "postgres": {
+            "id": "VKfdzIsaKJGJKdxd",
+            "name": "Calbuco Padrón"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "rut"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          0
+        ],
+        "id": "94ecf6e1-ffa4-4cab-9c07-0b68f78e3ad4",
+        "name": "Llamada Tool Agente"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Ultimo eslabon: responde lo que el agente va a leer.\n   // Formas: {codigo} si el RUT esta en la tabla, o {resultado} con el motivo.\n   const canon = $('Normalizar RUT').first().json || {};\n\n   // 1. RUT sin forma de RUT: no se consulta la tabla con eso.\n   if (canon.error) {\n     return [{ json: { resultado: String(canon.error) } }];\n   }\n\n   // 2. Un fallo del nodo Postgres llega como dato, no como excepcion.\n   const fila = $input.first().json || {};\n\n   if (fila && fila.error) {\n     let detalle = fila.error;\n     if (typeof detalle !== 'string') {\n       detalle = fila.error.message || fila.error.description ||\n         JSON.stringify(fila.error);\n     }\n     return [{ json: { resultado: 'ERROR al consultar la tabla: ' + detalle } }];\n   }\n\n   // 3. Con fila, el codigo. Sin fila, el RUT no esta dado de alta.\n   const codigo = (fila.codigo === undefined || fila.codigo === null)\n     ? ''\n     : String(fila.codigo).trim();\n\n   if (codigo) {\n     return [{ json: { codigo: codigo } }];\n   }\n\n   const motivo = 'NO_REGISTRADO: el RUT ' + canon.rut +\n     ' no figura en la tabla de proveedores';\n   return [{ json: { resultado: motivo } }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          672,
+          0
+        ],
+        "id": "1543129e-701d-419f-af69-231f6d28f7ab",
+        "name": "Responder"
+      },
+      {
+        "parameters": {
+          "jsCode": "// El agente entrega el RUT tal como lo leyo del documento; aca se deja en forma canonica.\n   const items = $input.all();\n   const entrada = (items.length && items[0] && items[0].json) ? items[0].json : {};\n\n   const bruto = entrada.rut;\n   if (bruto === undefined || bruto === null || String(bruto).trim() === '') {\n     return [{ json: { rut: null, error: 'ERROR: RUT con forma inesperada: (sin valor)' } }];\n   }\n\n   const rut = String(bruto).replace(/[.\\s]/g, '').toUpperCase();\n\n   if (!/^\\d{7,8}-[\\dK]$/.test(rut)) {\n     return [{ json: { rut: null, error: 'ERROR: RUT con forma inesperada: ' + rut } }];\n   }\n\n   return [{ json: { rut: rut, error: null } }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          224,
+          0
+        ],
+        "id": "6e00d3db-514c-4e12-97e8-7638b5923687",
+        "name": "Normalizar RUT"
+      }
+    ],
+    "connections": {
+      "Buscar Tabla Proveedores": {
+        "main": [
+          [
+            {
+              "node": "Responder",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Llamada Tool Agente": {
+        "main": [
+          [
+            {
+              "node": "Normalizar RUT",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalizar RUT": {
+        "main": [
+          [
+            {
+              "node": "Buscar Tabla Proveedores",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "4f327ccb-95c5-4fb7-8213-7d9d1e441df4",
+    "activeVersionId": "4f327ccb-95c5-4fb7-8213-7d9d1e441df4",
+    "versionCounter": 40,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-13T18:44:24.670Z",
+        "createdAt": "2026-12-13T18:44:24.670Z",
+        "role": "workflow:owner",
+        "workflowId": "reWt8HT3HWwd3ggJ",
+        "projectId": "ASCM4RIHzCPjPqsi",
+        "project": {
+          "updatedAt": "2026-11-18T18:35:40.441Z",
+          "createdAt": "2026-11-18T18:33:51.777Z",
+          "id": "ASCM4RIHzCPjPqsi",
+          "name": "Carlos Maldonado",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "88f487ff-881f-47bd-a8b6-45ab2944dfc1"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": "Version 4f327ccb",
+      "description": ""
+    }
+  }
+]
